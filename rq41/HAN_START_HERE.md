@@ -50,7 +50,7 @@ agreed change to that design before scoring. Checkpoint availability is still un
 
 On your Mac, package the `rq41/` folder. Replace `YOUR_PEGASUS_USERNAME` with the
 username you actually use to log in. The local Git branch is
-`codex/rq41-han-handoff`; no changes have been pushed.
+`rq41-hc`; no changes have been pushed.
 
 ```bash
 cd /Users/hanc/Desktop/Project/gw1b-f2026
@@ -69,7 +69,7 @@ RQ41_CHECKOUT="/scratch/gw1b-class/users/$USER/rq41-han-handoff"
 mkdir -p "$(dirname "$RQ41_CHECKOUT")"
 git clone /SEAS/groups/gw1b-class/gw1b-f2026 "$RQ41_CHECKOUT"
 cd "$RQ41_CHECKOUT"
-git switch -c codex/rq41-han-handoff
+git switch -c rq41-hc
 tar -xzf "$HOME/rq41-han-handoff.tgz"
 if [ -f /SEAS/groups/gw1b-class/gw1b-f2026/gw1b.local.env ]; then
   cp -n /SEAS/groups/gw1b-class/gw1b-f2026/gw1b.local.env ./
