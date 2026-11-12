@@ -3,8 +3,6 @@
 Run with system Python on a Pegasus login node from the private checkout.
 The default prints a plan; --optimizer both --submit sends two jobs to Slurm.
 """
-from __future__ import annotations
-
 import argparse
 import json
 import os
@@ -99,14 +97,14 @@ def main(argv=None):
         user = os.environ["USER"]
         names = [JOB_NAME] + [f"rq41-350m-{o}" for o in optimizers]
         active = subprocess.check_output(
-            ["squeue", "--noheader", "--user", user, "--name", ",".join(names), "--format=%i"], text=True)
+            ["squeue", "--noheader", "--user", user, "--name", ",".join(names), "--format=%i"], universal_newlines=True)
         if active.strip():
             raise ValueError(f"An evaluation with this job name is already active: {active.strip()}")
         base = Path("/scratch/gw1b-class/users") / user
         (base / "jobs").mkdir(parents=True, exist_ok=True)
         (base / "rq41_outputs").mkdir(parents=True, exist_ok=True)
         # keep both selections together so the planned comparison survives a partial submission failure.
-        folder = Path(tempfile.mkdtemp(prefix="350m-smoke-", dir=base / "rq41_outputs"))
+        folder = Path(tempfile.mkdtemp(prefix="350m-smoke-", dir=str(base / "rq41_outputs")))
         (folder / "selection.json").write_text(json.dumps(plans, indent=2) + "\n")
         print(f"Batch directory: {folder}", flush=True)
         for plan in plans:
@@ -115,8 +113,9 @@ def main(argv=None):
                        f"--output={base}/jobs/rq41-350m-{optimizer}-%j.out", str(checkout / "rq41/pair.sbatch"),
                        str(checkout), plan["run"], str(plan["early"]["step"]), str(plan["late"]["step"]),
                        str(folder / optimizer), "50"]
-            (folder / f"{optimizer}-command.txt").write_text(shlex.join(command) + "\n")
-            job = subprocess.check_output(command, text=True).strip()
+            # use quoting and subprocess options available in Pegasus's system Python 3.6.
+            (folder / f"{optimizer}-command.txt").write_text(" ".join(shlex.quote(arg) for arg in command) + "\n")
+            job = subprocess.check_output(command, universal_newlines=True).strip()
             (folder / f"{optimizer}-job_id.txt").write_text(job + "\n")
             print(f"{optimizer}: submitted job {job}; results {folder / optimizer}", flush=True)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:

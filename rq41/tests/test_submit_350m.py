@@ -83,6 +83,21 @@ class SelectionTests(unittest.TestCase):
             self.assertEqual(result.exception.code, 2)
             submit.assert_not_called()
 
+    def test_submission_records_both_jobs_with_compatible_subprocess_options(self):
+        plan = inspect_run(self.run)
+        with patch("rq41.submit_350m.inspect_run", side_effect=[copy.deepcopy(plan), copy.deepcopy(plan)]), \
+                patch("rq41.submit_350m.subprocess.check_output", side_effect=["", "123\n", "124\n"]) as submit, \
+                patch("rq41.submit_350m.tempfile.mkdtemp", return_value=str(self.run)), \
+                patch("rq41.submit_350m.Path.mkdir"), patch("builtins.print"), \
+                patch.dict("os.environ", {"USER": "synthetic-test"}):
+            main(["--optimizer", "both", "--submit"])
+        self.assertEqual((self.run / "adamw-job_id.txt").read_text(), "123\n")
+        self.assertEqual((self.run / "muon-job_id.txt").read_text(), "124\n")
+        self.assertEqual(len(submit.call_args_list), 3)
+        for call in submit.call_args_list:
+            self.assertEqual(call.kwargs, {"universal_newlines": True})
+        self.assertIn("--job-name=rq41-350m-muon", (self.run / "muon-command.txt").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
