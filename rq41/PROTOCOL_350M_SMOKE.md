@@ -9,25 +9,30 @@ does not establish availability of production weights.
 
 Establish checkpoint restoration, numerical repeatability, evaluation timing and
 preliminary benchmark changes at the largest configured proxy size. The selected
-candidate is Team 3's E8 AdamW run with learning rate 0.0048, weight decay 0.1,
-3.5B target training tokens and seed 0. Its directory was present in the user's
-earlier Pegasus listing; completion and retained checkpoints require a fresh check.
+candidates are Team 3's E8 AdamW and Muon runs with learning rate 0.0048, weight
+decay 0.1, 3.5B target training tokens and seed 0. Their directories were present
+in the user's earlier Pegasus listing; completion and retained checkpoints require
+a fresh check.
 
 ## Selection and execution
 
 `submit_350m.py` reads the training summary and checkpoint metadata on Pegasus.
 It requires completed training, a parameter count in the 350M range, and at least
 two checkpoints with valid step/token metadata. It selects the oldest retained
-checkpoint and the final checkpoint without inspecting benchmark scores. The final
+checkpoint and the final checkpoint without inspecting benchmark scores. With
+`--optimizer both`, both runs are checked before submission; the oldest shared
+step/token pair and a shared final checkpoint define their common interval. The final
 checkpoint must match the completed summary. Parameter restoration is verified
 subsequently by the existing GPU evaluation driver.
 
-The script defaults to printing the plan. `--submit` checks for an active
-`rq41-350m-smoke` job under the current user and submits one V100 job with a one-hour
-limit. The existing `pair.sbatch` and `pair.py` perform the comparison. Each
-submission saves the selection, command and returned Slurm job ID beside the
-evaluation directory. The duplicate-name check covers ordinary sequential retries;
-simultaneous submissions should be avoided.
+The script defaults to printing the plan. `--optimizer both --submit` checks for
+active jobs with the legacy name or either optimizer-specific name and submits
+one V100 job per optimizer, each with a one-hour limit. The existing `pair.sbatch`
+and `pair.py` perform each within-run comparison. A common batch directory stores
+both selections and each submitted command/job ID; the evaluation directories are
+named `adamw` and `muon`. The duplicate-name check covers ordinary sequential retries;
+simultaneous submissions should be avoided. If the second submission fails, retain
+the first job ID and inspect its state before retrying.
 
 ## Evaluation settings
 
@@ -51,7 +56,14 @@ directly with the 100M study requires accounting for different training interval
 and training recipes. The three matched 100M seeds remain the current source for
 estimating seed variation.
 
-The submission ceiling is one V100-hour. Actual allocated GPU time comes from
+For both optimizers, the submission ceiling is two V100-hours. Actual allocated GPU time comes from
 Slurm after completion. Inspect repeatability, sample counts and the saved
 comparison before increasing question counts. Keep the existing three-seed jobs
 and their results unless a separate cancellation is requested.
+
+Each optimizer contributes 300 main checkpoint-question evaluations and 300
+repeatability evaluations. The two jobs produce separate checkpoint-effect reports.
+A direct AdamW-versus-Muon analysis must additionally validate question alignment,
+training configurations and evaluation settings. The same initialization/data-order
+seed across optimizers provides one paired training condition; replication across
+additional training seeds is needed to assess optimizer-effect variability.

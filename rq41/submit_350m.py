@@ -1,7 +1,7 @@
-"""Plan or submit a 50-question checkpoint evaluation of Team 3's 350M AdamW run.
+"""Plan or submit 50-question checkpoint evaluations of Team 3's 350M runs.
 
 Run with system Python on a Pegasus login node from the private checkout.
-The default prints a plan; --submit sends one job to Slurm.
+The default prints a plan; --optimizer both --submit sends two jobs to Slurm.
 """
 from __future__ import annotations
 
@@ -50,46 +50,75 @@ def inspect_run(run):
     if early["tokens"] >= late["tokens"]:
         raise ValueError("Expected increasing training tokens")
     return {"run": str(run), "n_params": summary["n_params"], "early": early, "late": late,
+            "retained_checkpoints": checkpoints,
             "checkpoint_selection": "oldest retained to final; selected without benchmark scores",
             "restore_status": "parameter restoration will be verified inside the GPU job"}
 
 
+def match_intervals(plans):
+    """Use a shared step/token interval for the optimizer comparison."""
+    if len({p["n_params"] for p in plans}) != 1:
+        raise ValueError("Optimizer runs must have matching parameter counts")
+    common = set.intersection(*[
+        {(c["step"], c["tokens"]) for c in p["retained_checkpoints"]} for p in plans])
+    finals = {(p["late"]["step"], p["late"]["tokens"]) for p in plans}
+    if len(common) < 2 or len(finals) != 1 or next(iter(finals)) not in common:
+        raise ValueError("Need a shared final checkpoint and at least one earlier matching step/token pair")
+    early = min(common)
+    for plan in plans:
+        plan["early"] = {"step": early[0], "tokens": early[1]}
+        plan["checkpoint_selection"] = "oldest shared step/token pair to shared final; selected without benchmark scores"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--run", default=RUN)
+    ap.add_argument("--run", help="override the run path for a single optimizer")
+    ap.add_argument("--optimizer", choices=["adamw", "muon", "both"], default="adamw")
     ap.add_argument("--submit", action="store_true")
     args = ap.parse_args(argv)
     checkout = Path(__file__).resolve().parents[1]
     try:
-        plan = inspect_run(args.run)
-        # this run checks feasibility before committing to a larger 350M evaluation.
-        plan.update(tasks=["hellaswag", "arc_easy", "piqa"], questions_per_task=50,
-                    gpus=1, gpu_type="v100", wall_time_limit="01:00:00",
-                    scope="single-seed exploratory checkpoint comparison")
-        print(json.dumps(plan, indent=2), flush=True)
+        if args.run and args.optimizer == "both":
+            raise ValueError("--run is supported for a single optimizer only")
+        optimizers = ["adamw", "muon"] if args.optimizer == "both" else [args.optimizer]
+        plans = []
+        # validate every requested run before submitting any allocation.
+        for optimizer in optimizers:
+            plan = inspect_run(args.run or RUN.replace("-adamw-", f"-{optimizer}-"))
+            plan.update(optimizer=optimizer, tasks=["hellaswag", "arc_easy", "piqa"],
+                        questions_per_task=50, gpus=1, gpu_type="v100", wall_time_limit="01:00:00",
+                        scope="single-seed exploratory checkpoint comparison")
+            plans.append(plan)
+        if len(plans) > 1:
+            match_intervals(plans)
+        print(json.dumps(plans, indent=2), flush=True)
         if not args.submit:
             print("\nTo submit this plan, repeat the command with --submit.")
             return
         # an existing active job with this name indicates a likely duplicate submission.
         user = os.environ["USER"]
+        names = [JOB_NAME] + [f"rq41-350m-{o}" for o in optimizers]
         active = subprocess.check_output(
-            ["squeue", "--noheader", "--user", user, "--name", JOB_NAME, "--format=%i"], text=True)
+            ["squeue", "--noheader", "--user", user, "--name", ",".join(names), "--format=%i"], text=True)
         if active.strip():
             raise ValueError(f"An evaluation with this job name is already active: {active.strip()}")
         base = Path("/scratch/gw1b-class/users") / user
         (base / "jobs").mkdir(parents=True, exist_ok=True)
         (base / "rq41_outputs").mkdir(parents=True, exist_ok=True)
-        # each submission gets its own plan and a fresh child directory for the pair driver.
+        # keep both selections together so the planned comparison survives a partial submission failure.
         folder = Path(tempfile.mkdtemp(prefix="350m-smoke-", dir=base / "rq41_outputs"))
-        (folder / "selection.json").write_text(json.dumps(plan, indent=2) + "\n")
-        command = ["sbatch", "--parsable", "--time=01:00:00", f"--job-name={JOB_NAME}",
-                   f"--output={base}/jobs/rq41-350m-%j.out", str(checkout / "rq41/pair.sbatch"),
-                   str(checkout), plan["run"], str(plan["early"]["step"]), str(plan["late"]["step"]),
-                   str(folder / "evaluation"), "50"]
-        (folder / "command.txt").write_text(shlex.join(command) + "\n")
-        job = subprocess.check_output(command, text=True).strip()
-        (folder / "job_id.txt").write_text(job + "\n")
-        print(f"Submitted job: {job}\nResults directory: {folder}", flush=True)
+        (folder / "selection.json").write_text(json.dumps(plans, indent=2) + "\n")
+        print(f"Batch directory: {folder}", flush=True)
+        for plan in plans:
+            optimizer = plan["optimizer"]
+            command = ["sbatch", "--parsable", "--time=01:00:00", f"--job-name=rq41-350m-{optimizer}",
+                       f"--output={base}/jobs/rq41-350m-{optimizer}-%j.out", str(checkout / "rq41/pair.sbatch"),
+                       str(checkout), plan["run"], str(plan["early"]["step"]), str(plan["late"]["step"]),
+                       str(folder / optimizer), "50"]
+            (folder / f"{optimizer}-command.txt").write_text(shlex.join(command) + "\n")
+            job = subprocess.check_output(command, text=True).strip()
+            (folder / f"{optimizer}-job_id.txt").write_text(job + "\n")
+            print(f"{optimizer}: submitted job {job}; results {folder / optimizer}", flush=True)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         ap.exit(2, f"submit_350m: {exc}\n")
 
