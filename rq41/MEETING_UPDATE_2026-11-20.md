@@ -113,21 +113,13 @@ No full-split benchmark finding is reported here; the first results are expected
 
 ## Findings about available models
 
-- **Team 4 seeds:** `/scratch/gw1b-class/teams/team4` is empty; the playbook's
-  `team4-seeds-100m-s{0,1,2}` runs were never trained. Team 3's E6 runs satisfy the same
-  requirement (three matched 100M seeds, intermediate checkpoints, a 2B-token checkpoint).
-- **E6 schedule caveat:** the learning rate decays only over the last 20% of training (2.4B to 3.0B
-  tokens). Gaps between checkpoints during the decay will look different from earlier gaps. This
-  goes in Methods.
 - **Ladder:** I propose using Team 3's ladder. Team 2's 200M and 350M runs at 20 tokens per
   parameter, and its 200M run at 10, had not finished on November 20, and its 350M runs use bf16
   while the smaller sizes use fp32.
-- **Production:** Team 3's spreadsheet expected production checkpoints from November 17. Only the
-  E7 speed tests (1.15B, 100 to 200 steps) exist so far.
 - **Omar's runs:** I saw that Omar evaluated all three 350M checkpoints for both optimizers on
   November 19. We should agree which 350M numbers go into the report so the class sees one set.
 
-## Proposed analysis plan (needs Omar's agreement)
+## Proposed analysis plan 
 
 Full text in `rq41/DECISION_LOG.md`, written before any full-split result was opened. Main points:
 
@@ -146,21 +138,12 @@ Full text in `rq41/DECISION_LOG.md`, written before any full-split result was op
    threshold). Resampling is within subject for MMLU and by window for bits per byte.
 8. **Ladder:** Team 3 E1 to E8, as above.
 
-## Requests
-
-| To | Request | Why |
-| --- | --- | --- |
-| Omar | Agree to or change `rq41/DECISION_LOG.md` before results are opened; align 350M results | Pre-registration; avoid two sets of numbers |
-| Rania / Team 3 | Production run name, start date, first checkpoint date | Production scoring (D7) is otherwise impossible before December 1 |
-| Robel | Lettered ARC, PIQA and HellaSwag task files (frozen by November 22); GW held-out task files | H2 scope; GW held-out benchmark |
-| Yusra | Per-question overlap flags, keyed by task, split and question text | Clean vs overlapping comparison (D9) |
-| RQ 4.2 | Which model needs base scores | Overdue base-score handoff |
 
 ## Next steps
 
 | When | Work |
 | --- | --- |
-| November 20 | Verify the first wave 1 and suite jobs. Submit priority 2 and 3 if clean. Agree the analysis plan |
+| November 20 | Verify the first wave 1 and suite jobs. Submit priority 2 and 3 if clean. 
 | November 21 to 23 | H1 statistics and noise table, H2/H3 tests, evidence audit, cost ledger, using the first results |
 | November 24 | Everything still needing GPU time queued before Thanksgiving |
 | November 25 to 30 | Remaining jobs finish; verdict tables, figures, compact-suite recommendation |
