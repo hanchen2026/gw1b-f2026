@@ -1,0 +1,20 @@
+{
+  "suite": "v1",
+  "frozen": "2026-11-20",
+  "source": "/scratch/gw1b-class/users/hanc26/rq41_logs/suite_v1_revisions-candidate-20261120-021255.json",
+  "note": "dataset commits for the rq41 suite tasks beyond hellaswag, arc_easy and piqa (those stay in pilot_revisions.json). never edit; a change needs a new suite version and a decision log entry.",
+  "lm_eval": "0.4.13",
+  "dataset_commits": {
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453",
+    "allenai/winogrande": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+    "EleutherAI/lambada_openai": "900124bf3b8235c6daf21033af9948b3f07346c4",
+    "cais/mmlu": "c30699e8356da336a370243923dbaf21066bb9fe"
+  },
+  "expected_examples": {
+    "arc_challenge": 1172,
+    "winogrande": 1267,
+    "lambada_openai": 5153,
+    "mmlu": 14042,
+    "mmlu_continuation": 14042
+  }
+}

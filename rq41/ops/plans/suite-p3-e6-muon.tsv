@@ -1,0 +1,26 @@
+# suite priority 3: e6 100m muon seeds 0-2, all 8 checkpoints (optimizer replication, 24 jobs).
+# columns: label run step core3 hours.
+e6m-s0-1526 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 1526 yes 4
+e6m-s0-3052 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 3052 yes 4
+e6m-s0-4578 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 4578 yes 4
+e6m-s0-6104 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 6104 yes 4
+e6m-s0-7630 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 7630 yes 4
+e6m-s0-9156 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 9156 yes 4
+e6m-s0-10682 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 10682 yes 4
+e6m-s0-11444 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s0 11444 yes 4
+e6m-s1-1526 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 1526 yes 4
+e6m-s1-3052 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 3052 yes 4
+e6m-s1-4578 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 4578 yes 4
+e6m-s1-6104 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 6104 yes 4
+e6m-s1-7630 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 7630 yes 4
+e6m-s1-9156 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 9156 yes 4
+e6m-s1-10682 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 10682 yes 4
+e6m-s1-11444 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s1 11444 yes 4
+e6m-s2-1526 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 1526 yes 4
+e6m-s2-3052 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 3052 yes 4
+e6m-s2-4578 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 4578 yes 4
+e6m-s2-6104 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 6104 yes 4
+e6m-s2-7630 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 7630 yes 4
+e6m-s2-9156 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 9156 yes 4
+e6m-s2-10682 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 10682 yes 4
+e6m-s2-11444 team3-e6-100m-muon-lr4.8e-3-wd0.1-tok3B-s2 11444 yes 4

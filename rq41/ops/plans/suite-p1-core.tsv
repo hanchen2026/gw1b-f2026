@@ -1,0 +1,31 @@
+# suite priority 1: the checkpoints the minimal defensible rq41 result needs (26 jobs).
+# columns: label run step core3 hours. core3=yes also scores hellaswag/arc_easy/piqa where wave 1 did not.
+# e6 100m adamw seeds 0-2 at 2.0b (7630) and 3.0b (11444): the primary h1 pair (decision log d-03)
+e6a-s0-7630 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 7630 yes 4
+e6a-s0-11444 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 11444 yes 4
+e6a-s1-7630 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 7630 yes 4
+e6a-s1-11444 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 11444 yes 4
+e6a-s2-7630 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 7630 yes 4
+e6a-s2-11444 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 11444 yes 4
+# e1b 100m adamw seeds 0-2 (1b, cosine replication); wave 1 already scored the three core tasks
+e1b-s0-2000 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s0 2000 no 4
+e1b-s0-3814 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s0 3814 no 4
+e1b-s1-2000 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s1 2000 no 4
+e1b-s1-3814 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s1 3814 no 4
+e1b-s2-2000 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s2 2000 no 4
+e1b-s2-3814 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s2 3814 no 4
+# ladder: 50m (e1), 100m muon (e1b), 200m (e5) and 350m (e8), adamw and muon, earlier and final checkpoints
+e1-adamw-1000 team3-e1-adamw-lr4.8e-3-wd0.1-tok0.5B-s0 1000 yes 3
+e1-adamw-1907 team3-e1-adamw-lr4.8e-3-wd0.1-tok0.5B-s0 1907 yes 3
+e1-muon-1000 team3-e1-muon-lr4.8e-3-wd0.3-tok0.5B-s0 1000 yes 3
+e1-muon-1907 team3-e1-muon-lr4.8e-3-wd0.3-tok0.5B-s0 1907 yes 3
+e1b-muon-2000 team3-e1b-muon-lr4.8e-3-wd0.1-tok1B-s0 2000 yes 4
+e1b-muon-3814 team3-e1b-muon-lr4.8e-3-wd0.1-tok1B-s0 3814 yes 4
+e5-adamw-3000 team3-e5-adamw-lr4.8e-3-wd0.1-tok2B-s0 3000 no 4
+e5-adamw-3814 team3-e5-adamw-lr4.8e-3-wd0.1-tok2B-s0 3814 no 4
+e5-muon-3000 team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0 3000 no 4
+e5-muon-3814 team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0 3814 no 4
+e8-adamw-6250 team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5B-s0 6250 no 6
+e8-adamw-6675 team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5B-s0 6675 no 6
+e8-muon-6250 team3-e8-muon-lr4.8e-3-wd0.1-tok3.5B-s0 6250 no 6
+e8-muon-6675 team3-e8-muon-lr4.8e-3-wd0.1-tok3.5B-s0 6675 no 6

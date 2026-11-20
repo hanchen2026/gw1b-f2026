@@ -1,326 +1,489 @@
-# RQ4.1 first milestone
+# RQ 4.1 benchmark evaluation
 
-## October 29 real-model pilot
+This directory contains the scripts for measuring benchmark performance and its
+uncertainty on saved GW1B models. The model weights are supplied by the training
+teams. Evaluation loads those weights, scores benchmark examples, and writes
+results into the evaluator's personal scratch directory.
 
-The user authorized canceling tiny training job 138631889 on October 28; Slurm
-confirmed cancellation with zero runtime. Use existing research weights instead:
-`rq41/pilot_manifest.json` freezes class-run steps 1000/2000, exact input metadata
-hashes and a timing-only sample-count rule. `rq41/pilot_revisions.json` pins actual
-Hub commits. `PROTOCOL_PILOT.md` is the exploratory protocol; `CLASS_UPDATE_DRAFT.md`
-contains unsent announcement/seed-budget/question-form coordination text.
+This README is the operational guide. The dated meeting report records progress
+at a particular time. Omar's original implementation and pilot notes are preserved
+in [archive/OMAR_PILOT_README.md](archive/OMAR_PILOT_README.md); their historical
+paths and status statements belong to that earlier run.
 
-The driver verifies both parameter restores, evaluates 50 examples/task twice,
-checks deterministic predictions and score differences <=1e-5, then freezes N from
-[500,100,50] using timing before main results. It evaluates both steps and writes
-`comparison.json`, `noise_table.md`, `noise_table.csv`, `cost.json` and `complete.json`.
-It fails closed and retains logs/partial output if any check fails. Raw data/output
-are private and Git-ignored. This is a one-seed 50M pilot, not the three-seed 100M study.
+## Full-split jobs for 200M and 350M (prepared November 15)
 
-```bash
-# Pegasus, private checkout, after committing/pushing and pulling the pilot code:
-cd /scratch/gw1b-class/users/g37693783/rq41-dev
-sbatch --output=/scratch/gw1b-class/users/g37693783/jobs/rq41-real-%j.out \
-  rq41/pilot.sbatch "$PWD" \
-  /scratch/gw1b-class/users/g37693783/rq41_outputs/NEW_UNIQUE_PILOT_DIRECTORY
-```
+The next RQ4.1 experiment evaluates **every example** in the pinned HellaSwag
+validation, ARC-Easy test, and PIQA validation splits at an earlier and final
+checkpoint. Four jobs cover 200M/350M × AdamW/Muon. Each model has one training
+seed. These jobs extend the validated three-task experiment; the remaining
+playbook tasks, lettered formats, BPB, and formal H1–H3 tests remain outstanding.
+The five-task aggregate launcher documented later is a separate earlier handoff.
 
-One V100, two CPUs, 16 GB, 30-minute maximum; never execute the driver on a login node.
-When using `gw1b run -m gw1b.rq41_pilot` directly, pass `--checkout "$PWD"`.
-The checkout guard compares filesystem identity, so `/scratch` and `/gpfs` mount
-aliases are accepted while a genuinely different imported checkout is rejected.
-Job 138648114 failed before evaluation at the original strict path guard; retry
-with a new output directory after pulling the guard fix. No benchmark results
-were produced by that failed six-second job.
+`submit_full.py` performs metadata-only planning on the login node. It reuses
+checkpoint inspection from `submit_350m.py`, validates all selected models before
+submission, matches checkpoint intervals within each size, and preserves public
+`/scratch` paths. It saves selections, source checksums, commands, and job IDs.
 
-Replacement job **138650471 completed (0:0)** on October 28 at execution commit
-`fb664b0`: both restores passed; 150 validation examples repeated with exactly
-identical scores/predictions; 500 examples/task at each checkpoint produced 3,000
-main records and paired intervals. Slurm elapsed was **309 seconds** on one V100
-with two CPUs allocated (0.08583 V100-hours, about $0.086 at the class's notional
-$1/hour). Total CPU time was 300.944 seconds; peak host RSS about 2.85 GiB.
-The previous failed attempt adds six allocated GPU seconds to the overall cost.
-The current focused CPU suite passes **31 tests**.
+`full.sbatch` requests one V100, two CPUs, 32 GB host memory, and a four-hour
+maximum per job. It starts `pair.py --full-splits` on the allocated compute node.
+`pair.py` retains restoration and repeatability checks, then uses `full_eval.py`
+for its two main evaluations. `full_eval.py` reads the pinned task split lengths,
+sets the existing adapter's integer cap to the longest split, and verifies that
+each saved task has exactly its complete split count. Any count mismatch prevents
+successful completion. The short repeated validation bundles are separate from
+the main full-split results.
 
-Verified outputs are backed up locally in ignored
-`rq41_outputs/real-pilot-20261028-fb664b0/`: `REPORT.md`, `noise_table.md`,
-`comparison.json`, `allocation.json`, raw bundles and logs. All 12 manifest file
-digests were verified after transfer. Reviewed aggregate results are included in
-[draft PR #4](https://github.com/vorhersager/gw1b-f2026/pull/4). Keep the raw
-benchmark documents/records out of Git. This result remains an exploratory
-single-seed 50M pilot; the three-seed 100M milestone is still outstanding.
-The adapter's new optional `--task-revisions FILE` accepts task-to-40-character-commit
-JSON and passes those actual revisions into dataset loading. Other users' defaults
-are unchanged. Historical initial-smoke handoff notes below remain for context.
+This avoids changing shared `gw1b/` modules or existing smoke-job arguments.
+The adapter's saved `limit` is the discovered maximum split length. Each task's
+actual full count is recorded in `early/full_split.json` and `late/full_split.json`.
+The output includes the usual per-question records, raw and normalized scores,
+10,000-resample paired intervals, logs, and `complete.json`. The statistical
+intervals remain individual and unadjusted; full split coverage alone does not
+complete the playbook's hypothesis tests or seed-noise analysis.
 
-This implements the logging/statistics part of proposal Gates 1–2. The workspace's
-`RQ4_1_Revised_Proposal.pdf` was verified as a PDF and read with pypdf
-(seven extracted pages). The primary study is three 100M training seeds;
-the unfinished 50M job is an infrastructure check, excluded from research claims.
-No cluster evaluation or checkpoint availability is asserted here.
+### Transfer from the Mac
 
-Existing flow: `gw1b run` submits `slurm/run.sbatch`, which invokes
-`bin/gw1b-exec python ...`. `evaluate.load_run` reconstructs the JAX model from
-`config.yaml` and restores parameters with Orbax. `lm_eval_adapter.GW1BLM`
-uses harness `TemplateLM` tokenization and batched teacher-forced likelihoods.
-The existing aggregate-only evaluation remains the default. `--rq41` opts into
-zero-shot records for **hellaswag, arc_easy, piqa** with **lm-eval 0.4.13**.
-
-## Mac: local verification
-
-Run from the discovered development repository:
+Run from any directory in the Mac terminal:
 
 ```bash
-cd '/Users/omarimamverdiyev/Desktop/ML PROJECT 1/gw1b-f2026'
-python3 -m venv .venv                 # only needed when the private venv is absent
-.venv/bin/python -m pip install -r rq41/requirements-cpu.txt
-.venv/bin/python -m pytest tests/test_rq41.py -q
-
-# Optional real harness/JAX/Orbax integration, still entirely synthetic and offline:
-.venv/bin/python -m pip install -r rq41/requirements-integration.txt
-JAX_PLATFORMS=cpu .venv/bin/python -m pytest tests/test_rq41_integration.py -q
-bash -n rq41/check_job.sh rq41/eval_job.sh rq41/smoke.sbatch
+scp /Users/hanc/Desktop/Project/gw1b-f2026/rq41/{submit_full.py,submit_350m.py,full.sbatch,full_eval.py,pair.py} \
+  hanc26@pegasus.arc.gwu.edu:/scratch/gw1b-class/users/hanc26/rq41-hc/rq41/
 ```
 
-`tests/fixtures/rq41/synthetic_mc.json` contains invented questions and scores.
-The statistical tests cover known means (0.25 raw, 0.75 normalized), exact zero
-paired effects, shuffled IDs, reproducible bootstrap draws, nonzero paired
-effects, invalid inputs, count checks, serialization and CLI output collisions.
-The integration test substitutes only dataset downloading: it uses the actual
-three pinned YAML task templates/preprocessing, a temporary SentencePiece model,
-an untrained tiny JAX model, real Orbax save/restore and repeated real inference.
-It checks all nine saved examples and exact repeated candidate scores.
-It is **not** a downloaded-benchmark or Pegasus-model integration test.
-Missing optional dependencies cause explicit pytest skips. Existing model/training
-regressions can be run with `JAX_PLATFORMS=cpu .venv/bin/python -m pytest tests -q`;
-their own additional dependencies may be needed.
+This copies the new launcher, full-split wrapper and job script, plus the updated
+shared helpers, into the existing private checkout. Current smoke-job arguments
+continue to select the original limited-evaluation behavior.
 
-Verified locally on 28 October 2026 with the pins below: **46 passed, 1 skipped**
-for the full repository suite. The skip is the existing HF export numerical check
-(torch/transformers absent); both new integration tests passed. Shell syntax,
-Python compilation, `pip check` and `git diff --check` also passed. The dependency
-files pin relevant top-level CPU versions, not the complete class CUDA environment.
-
-## Pegasus: inspect the existing training job
-
-Read-only Slurm checks on 28 October 2026 confirmed job **138631889** is
-**PENDING**, reason **Priority**, with zero runtime and no estimated start time.
-The recorded submission matches all requested smoke-training settings, including
-one V100 and the 30-minute limit. Its log and checkpoint directory have not been
-created yet; this is consistent with the job not having started.
-
-SSH now works through the user's authenticated control connection at
-`~/.ssh/pegasus-rq41` (unlocked key plus Pegasus two-factor authentication).
-The Mac commands below reuse that connection; it must still be active.
-The latest job status must be checked again before checkpoint-dependent work.
-
-First copy this checkout to a **private** Pegasus directory; do not replace the
-shared installation. The following commands create a new private copy, retaining
-the local Git commit and uncommitted development changes:
-
-The branch is published on `OmarImamverdiyev/gw1b-f2026`. Use that fork as
-`origin` and keep the class repository as `upstream`. For a new private Pegasus
-checkout, use the following; the existing `rq41-dev` checkout is already configured:
+### Preview on Pegasus
 
 ```bash
-# Pegasus; run once after the branch exists on GitHub.
-git clone --branch team4/rq41-eval-foundation \
-  https://github.com/OmarImamverdiyev/gw1b-f2026.git \
-  /scratch/gw1b-class/users/g37693783/rq41-dev
-cd /scratch/gw1b-class/users/g37693783/rq41-dev
-git remote add upstream https://github.com/vorhersager/gw1b-f2026.git
-git pull --ff-only
-git status --short
-git rev-parse HEAD
+cd /scratch/gw1b-class/users/hanc26/rq41-hc
+python3 -m rq41.submit_full --after-350m 138803273 138803274
 ```
 
-Future updates use `git pull --ff-only` in that same private checkout. Compare
-`git rev-parse HEAD` on the Mac and Pegasus before evaluation. A nonempty working
-tree must be reviewed before pulling; do not discard local cluster edits.
+The helper reads small run/checkpoint metadata files and prints all four selections
+and submission commands. It loads no weights and requests no GPUs. The two IDs
+identify the currently submitted AdamW and Muon validation jobs, respectively.
+Keep the `/scratch` path in the `cd` command. If metadata validation fails, review
+the error before submission.
 
-The direct-copy alternative below also works before pushing to GitHub:
+### Submit on Pegasus, from the same checkout
 
 ```bash
-# Mac; the timestamp names a fresh remote directory. Keep its printed value.
-cd '/Users/omarimamverdiyev/Desktop/ML PROJECT 1/gw1b-f2026'
-RQ41_REMOTE="/scratch/gw1b-class/users/g37693783/rq41-dev-$(date +%Y%m%d-%H%M%S)"
-echo "$RQ41_REMOTE"
-ssh -S "$HOME/.ssh/pegasus-rq41" -o BatchMode=yes G37693783@pegasus.arc.gwu.edu "mkdir '$RQ41_REMOTE'"
-rsync -av -e "ssh -S \"$HOME/.ssh/pegasus-rq41\" -o BatchMode=yes" \
-  --exclude='.venv/' --exclude='__pycache__/' --exclude='.pytest_cache/' \
-  --exclude='rq41_outputs/' --exclude='runs/' --exclude='checkpoints/' \
-  --exclude='datasets/' --exclude='data/' --exclude='lm_eval/' \
-  --exclude='gw1b.local.env' --exclude='.env' --exclude='*.key' --exclude='*.pem' \
-  ./ "G37693783@pegasus.arc.gwu.edu:$RQ41_REMOTE/"
-ssh -S "$HOME/.ssh/pegasus-rq41" -o BatchMode=yes G37693783@pegasus.arc.gwu.edu
+python3 -m rq41.submit_full --after-350m 138803273 138803274 --submit
 ```
+
+This queues four jobs. The 200M jobs have no dependency because their earlier
+validation jobs already completed successfully. Each 350M job uses Slurm's
+`afterok` dependency on its corresponding validation job. Slurm releases it only
+after that job succeeds. Invalid failed dependencies request cancellation via
+`--kill-on-invalid-dep=yes`. If Slurm has purged an old dependency ID, submission
+can fail; preserve any earlier receipts and inspect the error before retrying.
+
+All four jobs have a combined ceiling of 16 V100-hours. Four hours is a scheduling
+allowance, not a measured runtime estimate or an A100-equivalent cost. Record actual
+allocated GPU time after completion. This command submits evaluations of existing
+weights; training is outside these jobs.
+
+Results are saved under the printed personal directory:
+
+```text
+/scratch/gw1b-class/users/hanc26/rq41_outputs/full-pairs-<unique suffix>/
+  selection.json
+  <size>m-<optimizer>-command.txt
+  <size>m-<optimizer>-job_id.txt
+  200m-adamw/
+  200m-muon/
+  350m-adamw/
+  350m-muon/
+```
+
+Each model folder receives `early/`, `late/`, repeatability evidence, comparison
+and completion files. Slurm logs go to personal `jobs/rq41-full-<size>m-<optimizer>-<jobid>.out`.
+A direct optimizer comparison requires a subsequent paired analysis of saved
+records and a training-config review. These jobs calculate within-run checkpoint changes.
+
+### Inspect scheduling on Pegasus
+
+From any directory:
 
 ```bash
-# Pegasus login shell: replace the value with the private directory printed above.
-RQ41_CHECKOUT=/scratch/gw1b-class/users/g37693783/rq41-dev-YYYYMMDD-HHMMSS
-cd "$RQ41_CHECKOUT"
-bash rq41/check_job.sh
+squeue -u hanc26
 ```
 
-The inspection script runs `squeue -j 138631889`, `sacct`, `scontrol`, tails matching
-logs under `/scratch/gw1b-class/users/g37693783/jobs`, and lists checkpoint
-directories. Pending/running jobs and absent checkpoints are normal. Do not
-duplicate, cancel or resubmit training. If `scontrol` reports a different
-`StdOut`, inspect that file with `tail -n 80 /actual/StdOut/path`.
-An absent `squeue` row is not proof of success: review `sacct` and logs.
-
-The requested training budget was 20,480 tokens, 4 sequences/step and length 256
-(20 optimizer steps, accumulation 4); completed checkpoints may therefore be
-near steps 10/20, but **never infer availability from these targets**.
-Numeric directories or a “checkpoint saved” message do not prove that asynchronous
-Orbax writing completed. `rq41_checkpoint` requires successful parameter restore,
-matching metadata and an available tokenizer before evaluation begins.
-
-## Pegasus: manual evaluation submission after reviewing status/logs
-
-The commands below are a handoff, **not executed by this implementation**.
-Use Slurm for all Pegasus computation. Review job/log evidence first; the job
-also fails closed if no restorable checkpoint exists. It never submits training.
+`PD` means pending; `Dependency` is expected while the corresponding 350M check
+runs. `R` means running. For the four IDs printed by submission, use:
 
 ```bash
-# Pegasus; retain RQ41_CHECKOUT from above.
-source /SEAS/groups/gw1b-class/gw1b-f2026/activate.sh
-cd "$RQ41_CHECKOUT"
-RQ41_RUN=/scratch/gw1b-class/users/g37693783/runs/team4-rq41-smoke-50m
-RQ41_OUT="/scratch/gw1b-class/users/g37693783/rq41_outputs/smoke-$(date +%Y%m%d-%H%M%S)"
-mkdir -p /scratch/gw1b-class/users/g37693783/jobs
-echo "$RQ41_OUT"
-sbatch --output=/scratch/gw1b-class/users/g37693783/jobs/rq41-eval-%j.out \
-  rq41/smoke.sbatch "$RQ41_CHECKOUT" "$RQ41_RUN" "$RQ41_OUT"
-# Optional fourth argument selects a specific verified step; otherwise latest completed.
+sacct -j ID1,ID2,ID3,ID4 --format=JobID,JobName%30,State,ExitCode,Elapsed,AllocTRES%60
 ```
 
-The new evaluation job requests one V100 for 30 minutes. It sets `GW1B_HOME` to
-the private checkout, changes to it, and invokes its `bin/gw1b-exec`.
-**Setting only PYTHONPATH is insufficient**: that launcher prepends GW1B_HOME.
-The inner job asserts `gw1b.__file__` is in the private checkout and prints
-the package path, Git HEAD and working-tree status. No shared packages/code
-are changed and no packages are installed by the job. If the shared runtime
-lacks the pinned harness, stop and arrange a private environment separately.
+Replace all four placeholders with actual IDs. This reads accounting without
+requesting compute. Successful execution requires `COMPLETED`, exit `0:0`, and
+saved completion/full-split evidence. If one submission fails after others succeed,
+inspect the saved IDs before retrying. `--sizes 200` or `--sizes 350` limits planning
+to a size; active duplicate full-job names are rejected.
 
-Inside Slurm the script first inventories Orbax completed steps and restores a
-model into a verification process, writing `$RQ41_OUT.verification.json`. It then
-passes that **exact** step to a fresh adapter process:
+Local checks cover alias preservation, split-count completeness, checkpoint
+selection, dependency arguments, and stopping invalid plans. They do not establish
+GPU runtime behavior; the scheduled outputs provide that evidence.
 
-```bash
-# Already inside the Slurm runtime (eval_job.sh runs this for you):
-python -m gw1b.lm_eval_adapter --run "$RQ41_RUN" --step ACTUAL_VERIFIED_STEP \
-  --tasks hellaswag,arc_easy,piqa --num-fewshot 0 --limit 50 --batch-size 2 \
-  --rq41 --eval-seed 0 --out "$RQ41_OUT"
+## Earlier experiment entry points
+
+| Purpose | Entry point | Models evaluated | Outputs |
+| --- | --- | --- | --- |
+| Supply Team 3's requested five-benchmark scores | `bash rq41/evaluate_team3_350m.sh` to preview; add `--submit` to queue | Final 350M AdamW and Muon checkpoints | Aggregate task scores, experiment plan, exact commands and job receipts |
+| Measure improvement during training with question-level uncertainty | `sbatch rq41/pair.sbatch CHECKOUT RUN EARLY LATE OUTPUT LIMIT` | Two checkpoints from one run | Per-question records, repeatability report and paired confidence intervals for three tasks |
+| Select a matching 350M interval for the three-task smoke experiment | `python3 -m rq41.submit_350m --optimizer both` to preview; add `--submit` to queue | Earlier and final 350M checkpoints for each optimizer | Two scheduled calls to `pair.sbatch`, with saved selections and job IDs |
+| Inspect run availability or prepare missing seed training | `gw1b python -m rq41.handoff ...` | Small configuration and metadata files | Inventory JSON or printed training commands |
+
+The five-task route is the current Team 3 handoff. It uses the standard class
+adapter, whose aggregate output supports a score table. Per-question logging and
+confidence-interval support for all five tasks remain implementation work. The
+three-task route already provides those outputs for HellaSwag, ARC-Easy and PIQA.
+
+## What one benchmark example contains
+
+A benchmark example contains a context or question, candidate answers and a known
+correct-answer label. ARC-Easy and ARC-Challenge contain science questions.
+HellaSwag supplies situations with alternative continuations. PIQA supplies practical
+physical goals and alternative solutions. Winogrande supplies sentence-completion
+choices. A “question” in our run counts means one such dataset example.
+
+For an invented illustration, the context might be “A person wants to keep a drink
+cold,” with choices “use an insulated bottle” and “use an open tray.” The evaluator
+scores each choice as a continuation of the context. The model assigns probabilities
+to the candidate's tokens; the adapter sums their log probabilities. The evaluator
+selects a candidate according to the task's scoring rule and checks the stored
+answer key. The answer key remains outside the model prompt.
+
+Raw accuracy selects the candidate with the largest summed log-likelihood.
+Where the task defines character-normalized accuracy, the score is first divided
+by the answer text's Python character count, excluding the target delimiter.
+Each selected answer contributes a correctness indicator, and accuracy is its mean.
+For example, 260 correct predictions out of 500 examples gives 52% accuracy.
+Zero-shot evaluation supplies zero worked demonstrations in the prompt.
+
+## Where each part runs
+
+The Mac holds the development checkout. `scp` transfers edited scripts to Pegasus.
+The Pegasus login node runs lightweight metadata checks and submission commands.
+Slurm schedules jobs onto compute nodes, where checkpoint loading and inference run.
+The three-task statistical analysis also executes inside its Slurm allocation.
+
+A pending job has reserved a place in the queue. The printed job ID identifies that
+submission; it does not establish successful evaluation. Success is checked using
+Slurm status, execution logs and the expected result files.
+
+## File responsibilities and execution order
+
+### Five-benchmark final-checkpoint evaluation
+
+```text
+Pegasus login node
+  evaluate_team3_350m.sh
+    -> activate.sh: select this checkout and class runtime settings
+    -> bin/gw1b python: read small training/configuration metadata
+    -> bin/gw1b run: submit one job per optimizer
+       -> sbatch: queue slurm/run.sbatch with resource flags
+
+Allocated compute node, separately for AdamW and Muon
+  slurm/run.sbatch
+    -> bin/gw1b-exec: enter the class container or virtual environment
+    -> python -m gw1b.lm_eval_adapter
+       -> load the explicit checkpoint and tokenizer
+       -> lm-eval supplies benchmark questions and scoring rules
+       -> model adapter calculates candidate answer likelihoods
+       -> write aggregate score JSON under the specified --out directory
 ```
 
-Each task must yield `min(limit, eligible split size)` records, agreeing with
-harness effective counts and aggregate means. The smoke script additionally
-requires **exactly 50 per task (150 total)**. Failed checks exit nonzero.
-Every output directory/file must be new; partial failed bundles must be inspected
-and retries given new paths. A successful `manifest.json` marks completed
-serialization/count/aggregate validation. The first real evaluation still needs
-dataset download/cache access, enough GPU memory and a valid training checkpoint.
+`evaluate_team3_350m.sh` owns the experiment selection and submission settings.
+Its embedded Python reads both `summary.json` files, resolves each `config.yaml`,
+and reads the final checkpoint's `meta/metadata`. These are metadata operations.
+It requires completed training, model-size agreement, matching final steps and
+training-token totals, and agreement between saved checkpoint and run configs.
+It compares the resolved training configurations after excluding the optimizer
+name and run labels. A mismatch stops the submission for review.
 
-## Output contract
+The script uses a temporary plan during preview. With `--submit`, it checks for
+active jobs with the two evaluation names, creates a unique output directory,
+copies the plan into it, and calls `gw1b run` once per optimizer. Each call returns
+its submission receipt. `tee` prints that receipt and saves it in the batch folder.
+If one submission fails, the script stops; an earlier successful submission keeps
+its own job ID and should be reviewed before retrying.
 
-| File | Contents |
+`bin/gw1b`, `slurm/run.sbatch`, and `bin/gw1b-exec` are existing shared infrastructure.
+The first translates command-line resource flags into a Slurm submission; the
+second is the scheduled job wrapper; the third selects the installed runtime.
+The model loading and scoring implementation remains in `gw1b/lm_eval_adapter.py`.
+
+### Three-benchmark checkpoint-pair evaluation
+
+```text
+Pegasus login node
+  sbatch rq41/pair.sbatch ...
+  or submit_350m.py -> sbatch rq41/pair.sbatch ...
+
+Allocated compute node
+  pair.sbatch -> bin/gw1b-exec -> rq41/pair.py
+    -> gw1b.rq41_checkpoint: restore and verify each selected checkpoint
+    -> gw1b.lm_eval_adapter: evaluate the later checkpoint twice on up to 50/task
+    -> gw1b.rq41_pilot.check_repeat: compare repeated predictions and likelihoods
+    -> gw1b.lm_eval_adapter: evaluate earlier and later checkpoints at requested N
+    -> gw1b.rq41_analysis: pair saved questions and bootstrap accuracy changes
+    -> write complete.json after every stage succeeds
+```
+
+`pair.sbatch` specifies the resource defaults and passes positional arguments to
+`pair.py`. Its defaults are one V100, two CPUs, 16 GB host memory and 30 minutes.
+Explicit `sbatch` flags can override them. It expects a Slurm allocation.
+
+`pair.py` owns the experiment sequence. It records the plan, runs each stage in
+its own subprocess and log, and stops if a stage fails. All evaluations use the
+fixed revisions in `pilot_revisions.json`, zero-shot prompts, evaluation seed zero
+and batch size two. The two main evaluation bundles contain identical selected
+questions. Repeated validation has separate bundles so it can be inspected independently.
+
+`submit_350m.py` is the optional selector for that three-task experiment. It runs
+with Python 3.6-compatible standard-library code on the login node, checks final
+summaries and retained checkpoint metadata, and selects a common step/token interval.
+It delegates computation to `pair.sbatch`. Its configuration checks are narrower
+than those in the five-task launcher; training-config compatibility still needs
+review before attributing a gap to optimizer choice.
+
+`handoff.py` reads run inventories and prints proposed seed-training commands.
+It uses `gw1b python` because it imports the class configuration loader. Its
+`seed-plan` command requires a learning rate and rejects existing run directories.
+Training ownership, recipe and budget need to be settled before executing those
+printed submissions.
+
+The existing `pilot.sbatch`, `smoke.sbatch`, `eval_job.sh`, `check_job.sh` and
+`pilot_manifest.json` belong to the earlier pilot infrastructure. Their historical
+usage is documented in the archived pilot README and `PROTOCOL_PILOT.md`.
+
+## Current five-task settings and what each flag means
+
+The selected run names are `team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5B-s0` and
+`team3-e8-muon-lr4.8e-3-wd0.1-tok3.5B-s0`, under the shared Team 3 run root.
+The checkpoint workbook lists AdamW's final step as 6675 and Muon as unfinished
+at its snapshot. The launcher reads current completion metadata for both runs.
+
+| Setting | Meaning |
 | --- | --- |
-| `raw_harness.json` | Full returned harness result, including configs, samples, counts, versions and environment |
-| `samples.jsonl` | `{task, sample}` wrappers around original harness per-example dictionaries |
-| `records.jsonl` | Self-contained `gw1b.rq41.v1` analysis rows described below |
-| `manifest.json` | Common metadata, expected counts, task definitions and SHA-256 digests of the three data files |
-| `summary.json` | Existing-style aggregate scores and evaluation duration |
-| `analysis.json` | Individual question-bootstrap scores produced by the smoke script |
+| `--gpus 1 --gpu-type v100` | Allocate one V100 GPU to each job |
+| `--time 02:00:00` | Allow each job at most two hours; actual runtime is measured afterward |
+| `--mem 32G` | Request 32 GB host RAM; this is separate from GPU memory |
+| `--name rq41-350m-five-<optimizer>` | Give Slurm a recognizable job name and log prefix |
+| `-m gw1b.lm_eval_adapter` | Run the existing class evaluation module inside the scheduled job |
+| `--run PATH` | Read the model configuration and checkpoint directory from this training run |
+| `--step NUMBER` | Load the exact final checkpoint verified during planning |
+| `--tasks ...` | Evaluate HellaSwag, ARC-Easy, ARC-Challenge, PIQA and Winogrande |
+| `--num-fewshot 0` | Use zero worked examples in evaluation prompts |
+| `--limit 1000` | Cap each task at 1,000 eligible examples |
+| `--batch-size 2` | Process two likelihood requests per inference batch |
+| `--out PATH` | Write aggregate results into the evaluator's personal optimizer folder |
 
-JSON conversion preserves numeric values; numpy arrays/scalars and tuples become
-JSON arrays/scalars. Callable objects retained in nested harness configs are encoded
-as `{"__callable__": "module.qualname", "source": ...}` (source is null if unavailable),
-never process-specific memory addresses. Missing measured fields stay null or are
-absent; missing required metric values fail validation rather than becoming zero.
+At 1,000 examples for all five tasks, the two final models produce 10,000
+model-question evaluations. Each example has several answer candidates, so the
+number of candidate likelihood calculations is greater. The allocation ceiling
+is four V100-hours across both jobs. The two-hour limit is an initial allowance;
+use observed runtime to plan later work.
 
-Each record contains:
+## Copy, preview and submit: commands with their effects
 
-- `model`: run directory/name, **actual restored step**, checkpoint tokens when
-  present, initialization/data-order seeds and their source, training config hash.
-- `task`, `split`, string `example_id` from harness `doc_id`, full processed `doc`,
-  SHA-256 `content_hash` of canonical UTF-8 JSON. Identity is `(task, split, ID)`
-  within the saved task definition/fingerprint, not a global dataset identifier.
-- `task_definition`: full resolved config, task version, split, expected count,
-  deterministic first-N selection, processed dataset fingerprint/version and
-  requested revision when supplied. Standard task YAMLs do **not** pin a Hub
-  revision: that field is null, not an invented commit. Freeze revisions before
-  research evaluation; fingerprints plus per-example hashes guard this smoke comparison.
-- `arguments`: complete rendered context/continuation requests; `harness_hashes`
-  preserve the harness's own document/prompt/target hashes separately.
-- `gold`, predictions for raw and normalized scoring, candidate text/continuation,
-  summed natural-log likelihood, character denominator and normalized score.
-- `metrics`/`metric_specs`: available per-example indicators with the response
-  filter in the key (e.g. `acc,none`), units and improvement direction.
-- `protocol`: prompt format, no chat/system prompt, zero few-shot, all four
-  harness evaluation seeds, tokenizer full-file hash/vocabulary/BOS policy,
-  context length/truncation, actual model precision/attention, batch size,
-  dependency versions and scoring/harness source hashes.
-- `provenance`: imported package path, Git commit/status, source hashes (also
-  identify uncommitted code), Python/platform/devices, tokenizer path and Slurm job.
-  `synthetic`, `sampling_unit`, `group_id` label data origin and supported units.
+### Mac terminal: transfer the launcher
 
-For all three inspected `ConfigurableTask` implementations, `acc` is the binary
-correctness of the first argmax of **summed continuation log-likelihood**.
-`acc_norm` is correctness after dividing each candidate score by
-**Python `len(task.doc_to_choice(doc)[i])`**, i.e. Unicode characters of the
-preprocessed answer text, **excluding the target delimiter**. It is neither a
-token nor UTF-8-byte denominator. Ties use the first candidate. The serializer
-uses the actual task choices/filtered responses, checks every observed indicator
-and verifies its mean against the harness aggregate. Other filters, mutual-info,
-multiple-input/target formulations and metrics are rejected in this milestone.
-
-## CPU analysis and retrieving results
+From any directory in the Mac terminal, run:
 
 ```bash
-# Pegasus login: inspect small text outputs after the evaluation job finishes.
-cat "$RQ41_OUT/summary.json"
-cat "$RQ41_OUT/manifest.json"
-
-# Mac: substitute the actual printed output directory; copy outside scratch for backup.
-cd '/Users/omarimamverdiyev/Desktop/ML PROJECT 1/gw1b-f2026'
-mkdir -p rq41_outputs
-rsync -av -e "ssh -S \"$HOME/.ssh/pegasus-rq41\" -o BatchMode=yes" \
-  G37693783@pegasus.arc.gwu.edu:/scratch/gw1b-class/users/g37693783/rq41_outputs/ rq41_outputs/
-.venv/bin/python -m gw1b.rq41_analysis rq41_outputs/ACTUAL_A/records.jsonl --seed 0
-# For two saved checkpoint evaluations A (earlier), B (later):
-.venv/bin/python -m gw1b.rq41_analysis rq41_outputs/ACTUAL_A/records.jsonl \
-  --compare rq41_outputs/ACTUAL_B/records.jsonl --replicates 10000 --seed 0 \
-  --out rq41_outputs/comparison.json
+scp /Users/hanc/Desktop/Project/gw1b-f2026/rq41/evaluate_team3_350m.sh hanc26@pegasus.arc.gwu.edu:/scratch/gw1b-class/users/hanc26/rq41-hc/rq41/
 ```
 
-Analysis uses 10,000 percentile bootstrap replicates by default (configurable),
-sampling independent questions with replacement and computing their mean.
-Pairs are sorted by identity, then the **same** sampled indices select both
-checkpoints; equivalently we bootstrap per-question `B_i - A_i`. Reports contain
-task/split/metric counts, fraction units, 95% intervals and direction: positive
-B−A is improvement (multiply fractions by 100 for percentage points).
-NumPy version/seed are recorded; identical versions/seeds reproduce draws.
+`scp` copies the local shell script to the existing personal Pegasus checkout,
+replacing that script's previous version. Authentication happens in the terminal.
+This transfers code; it creates no GPU allocation. The Pegasus checkout must
+already contain the class repository and the `rq41/` package.
 
-Inputs reject duplicate IDs, missing counterparts or metric values, non-finite
-values, mixed checkpoints/runs/seeds within a file, inconsistent definitions,
-altered document hashes, different rendered requests/gold answers, tokenizer,
-precision/batch/dependency/scoring settings, synthetic/real mixing and different
-training seeds. Run each training seed separately; these intervals describe
-**question-sampling uncertainty conditional on those checkpoints**, not
-training-seed variation. Do not concatenate seed-by-question rows. Later report
-per-seed effects plus seed-level mean/SD/range separately.
+### Pegasus terminal: enter the checkout and preview
 
-Intervals are **individual, unadjusted**, not simultaneous. No permutation tests,
-Holm correction, corrected significance or equivalence claims are implemented.
-Only the three independent answer-selection tasks are accepted; grouped or
-shared-passage data require cluster resampling and are rejected explicitly.
-BPB document resampling/recomputed ratios and MMLU subject-stratified macro/micro
-analysis remain future work, as do LAMBADA, custom prompts/normalizations, full
-sweeps, contamination scans and the class-written question set.
+```bash
+cd /scratch/gw1b-class/users/hanc26/rq41-hc
+bash rq41/evaluate_team3_350m.sh
+```
 
-Next: verify the real training checkpoint and complete the 150-example Pegasus
-smoke; check numerical repeatability on the V100; inventory matched 100M seed
-checkpoints; then freeze revisions, identities, primary metrics, contrasts and
-families before research evaluation. Preserve outputs outside scratch. Git ignores
-generated evaluation outputs, datasets, checkpoints and common credential files;
-only the small explicitly synthetic fixture belongs in source control.
+`cd` chooses the private checkout. `bash` runs the shell script. With no flag,
+it activates that checkout, reads both models' metadata and prints the exact
+commands and resource requests. Preview performs no submission. If a summary
+is missing or settings disagree, send the error for review before proceeding.
+
+For a short usage explanation without metadata inspection:
+
+```bash
+bash rq41/evaluate_team3_350m.sh --help
+```
+
+### Pegasus terminal: submit after a successful preview
+
+From the same checkout:
+
+```bash
+bash rq41/evaluate_team3_350m.sh --submit
+```
+
+`--submit` enables the two calls to `gw1b run`. Each queues one GPU job and returns
+a job ID. Save both IDs and the printed results path. Submission does not wait
+for execution to finish. Check existing job receipts before repeating a completed
+experiment; the automatic duplicate check covers active jobs with the same names.
+
+### Pegasus terminal: check status and inspect results
+
+From any directory, substitute the actual job IDs into:
+
+```bash
+sacct -j JOB_ID_ADAMW,JOB_ID_MUON --format=JobID,JobName,State,ExitCode,ElapsedRaw,AllocTRES%80
+```
+
+`sacct` reads scheduler accounting. `State` shows pending/running/completed/failed
+status, `ExitCode` records success or failure, and `ElapsedRaw` reports allocation
+seconds. GPU-hours equal allocated GPU count times elapsed seconds divided by
+3,600. Queue waiting time is excluded. Each current job allocates one GPU.
+
+For the five-task route, inspect each aggregate score JSON and the job log after
+Slurm reports completion. The standard adapter writes its result after evaluation
+finishes; an interrupted run can have logs without a finished score JSON. A job
+submission receipt establishes scheduling, and a completed result establishes
+successful evaluation.
+
+### Mac terminal: back up the complete batch
+
+From any Mac directory, use the exact batch name printed at submission:
+
+```bash
+mkdir -p /Users/hanc/Desktop/Project/gw1b-f2026/rq41_outputs
+scp -r hanc26@pegasus.arc.gwu.edu:/scratch/gw1b-class/users/hanc26/rq41_outputs/ACTUAL_BATCH_DIRECTORY /Users/hanc/Desktop/Project/gw1b-f2026/rq41_outputs/
+```
+
+`mkdir -p` creates the local destination. `scp -r` recursively copies the full
+batch, including its plan and receipts. The original files remain on scratch.
+Replace `ACTUAL_BATCH_DIRECTORY` before running this command.
+
+## Exactly which files are saved
+
+### Five-task batch
+
+```text
+/scratch/gw1b-class/users/hanc26/rq41_outputs/350m-team3-<unique suffix>/
+  plan.json
+  adamw-command.txt
+  adamw-submission.log
+  muon-command.txt
+  muon-submission.log
+  adamw/step<step>_<task names>.json
+  muon/step<step>_<task names>.json
+```
+
+`plan.json` records resolved training configs, selected steps, training-token
+counts, task names, inference settings, requested resources, the checkout's Git
+commit and script/config checksums. The command files preserve the exact invocation.
+The submission logs contain the job IDs and Slurm log locations. The aggregate
+JSON files contain model identity, task scores and evaluation duration. The task
+portion of the result filename is truncated by the existing adapter.
+
+Main job logs are under `/scratch/gw1b-class/users/hanc26/jobs/`, with names such
+as `rq41-350m-five-adamw-<jobid>.out`. Actual GPU allocation costs come from Slurm.
+
+### Three-task pair bundle
+
+| Output | Meaning |
+| --- | --- |
+| `plan.json` | Requested steps, fixed dataset revisions, sample limit and job identity |
+| `restore-<step>.json` | Successful parameter restoration and actual checkpoint metadata |
+| `repeat-a/`, `repeat-b/` | Separate repeated validation evaluations |
+| `repeatability.json` | Comparison of repeated predictions, metrics and candidate likelihoods |
+| `early/`, `late/` | Main checkpoint evaluations, including `records.jsonl`, manifests and summaries |
+| `comparison.json` | Scores, paired changes and 95% bootstrap intervals |
+| `complete.json` | All driver stages succeeded; includes comparison checksum |
+| Stage `*.log` files | Diagnostics for each restoration, evaluation and analysis subprocess |
+
+JSON is structured data with named fields. JSONL stores one JSON record per line;
+`records.jsonl` contains one record per question. These records support later
+paired comparisons and joins with contamination flags.
+
+## What can be concluded from each route
+
+A model's final-checkpoint score is its accuracy on the selected questions.
+Comparing final AdamW and Muon scores measures the observed gap for those saved
+runs. One seed per optimizer leaves optimizer-effect variability uncertain.
+The five-task standard adapter route does not explicitly pin dataset revisions
+or save the validated question-level bundles. A full frozen RQ 4.1 analysis
+requires that additional logging and provenance support.
+
+For the three-task route, each question has an earlier and later correctness
+indicator. Their difference is +1, 0 or −1. The mean difference is the accuracy
+change. Paired bootstrapping resamples question IDs with replacement, keeping
+both outcomes together, and calculates 10,000 such means. The 2.5th and 97.5th
+percentiles form the reported interval. Resampling uses saved scores on CPU.
+
+For the completed seed-0 100M smoke run, normalized HellaSwag accuracy changed
+from 46% to 52%, with a change interval of −2 to +14 percentage points. That
+interval includes zero, leaving improvement uncertain at that sample size.
+These intervals are individual and unadjusted and describe question uncertainty
+conditional on those checkpoints. Seed spread must be calculated separately
+from independent training runs. The direct cross-optimizer table and formal
+corrected hypothesis tests remain analysis work.
+
+## Team 3 handoff and current research scope
+
+The supplied checkpoint workbook prioritizes final 200M and 350M optimizer pairs,
+then 50M/100M pairs, then E6 token-budget comparisons. Its immediate request is
+five-task evaluation with up to 1,000 questions per task. The original RQ 4.1
+playbook additionally requires the broader suite, full splits, three-seed noise
+analysis, format comparisons, MMLU equivalence testing, bits per byte and
+contamination integration.
+
+The workbook's 50M pair uses weight decay 0.1 for AdamW and 0.3 for Muon. Those
+are differing recipes; review full configs before attributing their gap to the
+optimizer alone. The listed 100M E6 2B-token branch pair has seed 0 and does not
+supply the three independent seeds required by the original 2B-token design.
+
+As a dated record, 100M smoke job 138705780 completed successfully. The expanded
+100M jobs were submitted as 138706852/138706853/138706854. The 200M three-task
+smoke jobs were submitted as 138747490/138747491. Their current states require
+scheduler/output checks; submission is the latest verified state in this guide.
+No successful 350M submission has been established in the conversation so far.
+
+## Failures and safe retries
+
+| Observation | Meaning and response |
+| --- | --- |
+| Missing `summary.json` | Completion cannot be established at that run path; inspect the run state |
+| `finished` is false | The current launcher waits for completed training |
+| Config or token mismatch | Review which settings differ and whether the comparison is scientifically appropriate |
+| Matching active job exists | Inspect its job ID and logs before submitting another allocation |
+| First submission succeeds, second fails | Preserve the first receipt; check its state before retrying the batch |
+| Slurm `TIMEOUT` or `OUT_OF_MEMORY` | Inspect the stage log and resource use before changing limits |
+| Aggregate JSON absent | Evaluation may be pending, incomplete or failed; inspect Slurm and the main log |
+| Pair `complete.json` absent | A pair-driver stage did not complete; inspect its separate stage logs |
+
+The current five-task launcher stops on any exact configuration mismatch beyond
+optimizer and run labels, including operational fields. A mismatch needs review;
+it is not evidence by itself that the models are scientifically incomparable.
+Likewise, metadata agreement establishes a planned comparison; successful model
+restoration is established during compute-node execution.
+
+## Repository conventions, testing and ownership
+
+Team 3's experiment scripts preview commands and accept `--submit` to queue jobs.
+The class team playbook asks teams to keep configurations and analysis code in
+Git and report costs, while keeping datasets and model checkpoints outside Git.
+The generated `rq41_outputs/` directory is ignored by this repository.
+
+Shell tests use fake launchers and scheduler responses to verify preview,
+submission blocking and saved receipts. They exercise orchestration on local
+synthetic inputs. Real checkpoints, dataset downloads, runtime compatibility and
+GPU behavior require the Pegasus runs and their recorded evidence.
+
+All additions described here are in `rq41/` on `rq41-hc`. The existing adapter,
+model implementation and shared Slurm wrapper keep their original responsibilities.
+The dated meeting report preserves attribution and actual results separately
+from this operational documentation.

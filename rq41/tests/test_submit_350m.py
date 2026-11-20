@@ -30,6 +30,19 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(plan["early"]["step"], 6000)
         self.assertEqual(plan["late"]["step"], 6500)
 
+    def test_run_alias_survives_selection_and_submission(self):
+        alias = self.run / "scratch-alias"
+        alias.symlink_to(self.run, target_is_directory=True)
+        plan = inspect_run(alias)
+        self.assertEqual(plan["run"], str(alias))
+        with patch("rq41.submit_350m.inspect_run", return_value=plan), \
+                patch("rq41.submit_350m.subprocess.check_output", side_effect=["", "123\n"]) as submit, \
+                patch("rq41.submit_350m.tempfile.mkdtemp", return_value=str(self.run)), \
+                patch("rq41.submit_350m.Path.mkdir"), patch("builtins.print"), \
+                patch.dict("os.environ", {"USER": "synthetic-test"}):
+            main(["--submit"])
+        self.assertIn(str(alias), submit.call_args_list[-1].args[0])
+
     def test_incomplete_training(self):
         self.summary["finished"] = False
         self.save_summary()

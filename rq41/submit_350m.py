@@ -2,6 +2,12 @@
 
 Run with system Python on a Pegasus login node from the private checkout.
 The default prints a plan; --optimizer both --submit sends two jobs to Slurm.
+
+This is the three-task smoke launcher: it selects earlier/later checkpoint pairs
+and delegates inference and bootstrap analysis to pair.sbatch on compute nodes.
+For Team 3's five-task final-checkpoint scores, use evaluate_team3_350m.sh.
+Only Python 3.6 standard-library metadata inspection and Slurm commands run here.
+Each submission saves the chosen steps, exact command, job receipt and output path.
 """
 import argparse
 import json
@@ -16,14 +22,22 @@ RUN = "/scratch/gw1b-class/teams/team3/runs/team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5
 JOB_NAME = "rq41-350m-smoke"
 
 
-def inspect_run(run):
-    """Select the oldest and final retained metadata-bearing checkpoints."""
-    run = Path(run).resolve()
+def inspect_run(run, size=350):
+    """Read summary.json and checkpoint metadata without loading model weights.
+
+Require completed training, the expected size range and a final state matching
+the summary. Return all candidate steps for matching across optimizers; actual
+Orbax restoration remains a stage of the scheduled evaluation.
+"""
+    # preserve the /scratch alias mounted by the class container; resolving symlinks
+    # can expose a login-node /gpfs automount path unavailable inside the GPU job.
+    run = Path(os.path.abspath(os.path.expanduser(str(run))))
     summary = json.loads((run / "summary.json").read_text())
     if summary.get("finished") is not True:
         raise ValueError("Training summary must report finished=true")
-    if not 300_000_000 < summary.get("n_params", 0) < 400_000_000:
-        raise ValueError("Expected a model in the 350M size range")
+    lower, upper = {200: (180_000_000, 220_000_000), 350: (300_000_000, 400_000_000)}[size]
+    if not lower < summary.get("n_params", 0) < upper:
+        raise ValueError("Expected a model in the {}M size range".format(size))
     if not (run / "config.yaml").is_file():
         raise ValueError("Missing saved training configuration")
     checkpoints = []
@@ -54,7 +68,11 @@ def inspect_run(run):
 
 
 def match_intervals(plans):
-    """Use a shared step/token interval for the optimizer comparison."""
+    """Mutate each plan to use the oldest shared step/token pair and shared final.
+
+Matching tokens avoids comparing progress over different training intervals.
+Full training-config compatibility still needs review for an optimizer-effect claim.
+"""
     if len({p["n_params"] for p in plans}) != 1:
         raise ValueError("Optimizer runs must have matching parameter counts")
     common = set.intersection(*[

@@ -1,4 +1,11 @@
-"""Inventory candidate runs and print a three-seed training plan without submitting jobs."""
+"""Read small run metadata or print proposed three-seed training commands.
+
+Use `gw1b python -m rq41.handoff ...` on Pegasus to use the class Python runtime.
+`inventory ROOT...` prints resolved configs, summaries and candidate checkpoint IDs.
+`seed-plan --run-root PATH --lr RATE` prints dry-run and commented submission commands.
+The user reviews the plan before issuing training submissions. Model loading and
+benchmark evaluation belong to the separate Slurm drivers documented in README.md.
+"""
 from __future__ import annotations
 
 import argparse

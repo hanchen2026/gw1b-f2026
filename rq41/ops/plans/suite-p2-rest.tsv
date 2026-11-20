@@ -1,0 +1,27 @@
+# suite priority 2: remaining e6 adamw checkpoints (h1 secondary pairs, heineman noise) and middle
+# retained checkpoints of e1b, e5 and e8 (25 jobs). columns: label run step core3 hours.
+e6a-s0-1526 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 1526 yes 4
+e6a-s0-3052 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 3052 yes 4
+e6a-s0-4578 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 4578 yes 4
+e6a-s0-6104 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 6104 yes 4
+e6a-s0-9156 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 9156 yes 4
+e6a-s0-10682 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 10682 yes 4
+e6a-s1-1526 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 1526 yes 4
+e6a-s1-3052 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 3052 yes 4
+e6a-s1-4578 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 4578 yes 4
+e6a-s1-6104 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 6104 yes 4
+e6a-s1-9156 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 9156 yes 4
+e6a-s1-10682 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 10682 yes 4
+e6a-s2-1526 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 1526 yes 4
+e6a-s2-3052 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 3052 yes 4
+e6a-s2-4578 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 4578 yes 4
+e6a-s2-6104 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 6104 yes 4
+e6a-s2-9156 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 9156 yes 4
+e6a-s2-10682 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 10682 yes 4
+e1b-s0-3000 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s0 3000 yes 4
+e1b-s1-3000 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s1 3000 yes 4
+e1b-s2-3000 team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s2 3000 yes 4
+e5-adamw-3500 team3-e5-adamw-lr4.8e-3-wd0.1-tok2B-s0 3500 yes 4
+e5-muon-3500 team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0 3500 yes 4
+e8-adamw-6500 team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5B-s0 6500 yes 6
+e8-muon-6500 team3-e8-muon-lr4.8e-3-wd0.1-tok3.5B-s0 6500 yes 6
