@@ -1,0 +1,7 @@
+# team 3 e6 100m adamw 2b-token branch runs, seeds 0-2 (seeds 1 and 2 added by team 3 on november 21).
+# each branch decays its own learning rate to finish at 2b tokens: the playbook's literal "three 100m
+# seeds at 2b tokens". secondary seed-noise reference (decision log d-20); the primary comparison is unchanged.
+# columns: label run step core3 hours
+e6b2-s0-7629 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok2B-s0 7629 yes 4
+e6b2-s1-7629 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok2B-s1 7629 yes 4
+e6b2-s2-7629 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok2B-s2 7629 yes 4

@@ -1,0 +1,19 @@
+{
+  "suite": "v1-lettered-hc",
+  "frozen": "2026-11-26",
+  "decision": "d-22",
+  "author": "Han Chen (RQ4.1); task files in rq41/lettered_tasks_hc, named rq41_hc_<task>_lettered; not Robel's lettered task files",
+  "note": "dataset commits and full-split sizes for the rq41 lettered tasks (rq41/lettered_tasks_hc). the commits are the ones the cloze versions already use (pilot_revisions.json, suite_v1_revisions.json), so every lettered question is the same document as its cloze twin. never edit; a change needs a new version and a decision log entry.",
+  "lm_eval": "0.4.13",
+  "dataset_commits": {
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453",
+    "baber/piqa": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+    "Rowan/hellaswag": "218ec52e09a7e7462a5400043bb9a69a41d06b76"
+  },
+  "expected_examples": {
+    "rq41_hc_arc_easy_lettered": 2376,
+    "rq41_hc_arc_challenge_lettered": 1172,
+    "rq41_hc_piqa_lettered": 1838,
+    "rq41_hc_hellaswag_lettered": 10042
+  }
+}

@@ -1,0 +1,12 @@
+# han chen's lettered (pick-a-letter) arc_easy, arc_challenge, piqa and hellaswag on the 8 ladder finals, for the
+# h2 cloze-vs-lettered rankings (decision log d-22; task files rq41/lettered_tasks_hc, not robel's). only the lettered stage runs after the restore gate;
+# the cloze scores for the same checkpoints already exist from p1/p2. same checkpoints as the ladder in
+# rq41/analysis_plan_v1.json. columns: label run step core3 hours stages
+let-adamw-50m   team3-e1-adamw-lr4.8e-3-wd0.1-tok0.5B-s0  1907 no 3 restore,lettered
+let-adamw-100m  team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s0   3814 no 3 restore,lettered
+let-adamw-200m  team3-e5-adamw-lr4.8e-3-wd0.1-tok2B-s0    3814 no 3 restore,lettered
+let-adamw-350m  team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5B-s0  6675 no 4 restore,lettered
+let-muon-50m    team3-e1-muon-lr4.8e-3-wd0.3-tok0.5B-s0   1907 no 3 restore,lettered
+let-muon-100m   team3-e1b-muon-lr4.8e-3-wd0.1-tok1B-s0    3814 no 3 restore,lettered
+let-muon-200m   team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0     3814 no 3 restore,lettered
+let-muon-350m   team3-e8-muon-lr4.8e-3-wd0.1-tok3.5B-s0   6675 no 4 restore,lettered

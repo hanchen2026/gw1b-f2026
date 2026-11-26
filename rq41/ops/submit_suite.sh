@@ -3,7 +3,9 @@
 # run on a pegasus login node from the checkout root:
 #   bash rq41/ops/submit_suite.sh preview rq41/ops/plans/<plan>.tsv   # checks only; submits nothing
 #   bash rq41/ops/submit_suite.sh submit  rq41/ops/plans/<plan>.tsv
-# plan format: "label run_name step core3 hours" per line; core3 is yes or no; '#' starts a comment.
+# plan format: "label run_name step core3 hours [stages]" per line; core3 is yes or no; '#' starts a
+# comment. the optional stages column (comma list starting with restore) reruns only some stages,
+# for example restore,suite; without it every default stage runs (lettered only runs when listed).
 # each job: rq41/suite.sbatch, 1 v100, 2 cpus, 32 gb, wall time from the hours column.
 # the code is copied to a frozen snapshot first; plan and receipts are saved in the batch folder.
 set -euo pipefail
@@ -17,29 +19,32 @@ R=/scratch/gw1b-class/teams/team3/runs
 C=$PWD
 [[ "$C" == /scratch/gw1b-class/users/"$USER"/* ]] || { echo "run from the checkout root via its /scratch path" >&2; exit 2; }
 for f in rq41/suite.sbatch rq41/suite_job.py rq41/suite_eval.py rq41/suite.py rq41/bpb.py rq41/full_eval.py \
-         rq41/suite_v1_revisions.json rq41/pilot_revisions.json; do
+         rq41/suite_v1_revisions.json rq41/pilot_revisions.json rq41/lettered.py rq41/lettered_eval.py \
+         rq41/lettered_revisions.json rq41/lettered_tasks_hc/utils.py; do
   [[ -f "$C/$f" ]] || { echo "missing $f; copy the suite files first" >&2; exit 2; }
 done
 
 plan=()
-while read -r label run step core3 hours extra; do
+while read -r label run step core3 hours stages extra; do
   [[ -z "${label:-}" || "$label" == \#* ]] && continue
   [[ -n "${hours:-}" && -z "${extra:-}" ]] || { echo "bad plan line for $label" >&2; exit 2; }
+  stages="${stages:-restore,core3,suite,bpb}"
+  [[ "$stages" =~ ^restore(,(core3|suite|lettered|bpb))*$ ]] || { echo "$label: stages must start with restore" >&2; exit 2; }
   [[ "$core3" == yes || "$core3" == no ]] || { echo "$label: core3 must be yes or no" >&2; exit 2; }
   [[ "$hours" =~ ^[0-9]+$ ]] && (( hours >= 1 && hours <= 24 )) || { echo "$label: hours must be 1 to 24" >&2; exit 2; }
   [[ "$run" == /* ]] || run="$R/$run"
-  plan+=("$label $run $step $core3 $hours")
+  plan+=("$label $run $step $core3 $hours $stages")
 done < "$planfile"
 (( ${#plan[@]} > 0 )) || { echo "plan file lists no jobs" >&2; exit 2; }
 
 echo "checking every planned checkpoint before submitting anything"
 labels=(); gpu_hours=0
 for row in "${plan[@]}"; do
-  read -r label run step core3 hours <<< "$row"
+  read -r label run step core3 hours stages <<< "$row"
   labels+=("$label"); gpu_hours=$(( gpu_hours + hours ))
   grep -q '"finished": *true' "$run/summary.json" || { echo "$run: training not finished" >&2; exit 1; }
   [[ -f "$run/checkpoints/$step/meta/metadata" ]] || { echo "$run: step $step not retained" >&2; exit 1; }
-  printf '  %-18s %-48s step %-6s core3=%-3s %sh\n' "$label" "$(basename "$run")" "$step" "$core3" "$hours"
+  printf '  %-18s %-48s step %-6s core3=%-3s %sh  %s\n' "$label" "$(basename "$run")" "$step" "$core3" "$hours" "$stages"
 done
 dups="$(printf '%s\n' "${labels[@]}" | sort | uniq -d)"
 [[ -z "$dups" ]] || { echo "duplicate labels in plan: $dups" >&2; exit 2; }
@@ -67,14 +72,14 @@ cp -a "$C" "$SNAP"
   echo "snapshot of $C taken $(date -Iseconds)"
   git -C "$SNAP" rev-parse HEAD || echo "no git commit recorded"
   git -C "$SNAP" status --porcelain || true
-  (cd "$SNAP" && sha256sum gw1b/*.py rq41/*.py rq41/*.sbatch rq41/*.json) || true
+  (cd "$SNAP" && sha256sum gw1b/*.py rq41/*.py rq41/*.sbatch rq41/*.json rq41/lettered_tasks_hc/*.yaml rq41/lettered_tasks_hc/*.py) || true
 } > "$B/source_record.txt"
 cp "$planfile" "$B/plan_file.tsv"
 printf '%s\n' "${plan[@]}" > "$B/plan.tsv"
 for row in "${plan[@]}"; do
-  read -r label run step core3 hours <<< "$row"
+  read -r label run step core3 hours stages <<< "$row"
   cmd=(sbatch --parsable --job-name="rq41-suite-$label" --time="$(printf '%02d' "$hours"):00:00"
-       --output="$U/jobs/rq41-suite-$label-%j.out" "$SNAP/rq41/suite.sbatch" "$SNAP" "$run" "$step" "$core3" "$B/$label")
+       --output="$U/jobs/rq41-suite-$label-%j.out" "$SNAP/rq41/suite.sbatch" "$SNAP" "$run" "$step" "$core3" "$B/$label" "$stages")
   printf '%q ' "${cmd[@]}" > "$B/$label-command.txt"; echo >> "$B/$label-command.txt"
   job="$("${cmd[@]}")"
   echo "$job" > "$B/$label-job_id.txt"

@@ -4,7 +4,8 @@
 # that returns made-up scores. it checks that every real question converts into a verified record
 # before any gpu time is spent. no gpu, no checkpoint, no slurm job.
 # run on a pegasus login node from the checkout root:
-#   cd /scratch/gw1b-class/users/hanc26/rq41-hc && bash rq41/ops/dryrun_suite.sh
+#   cd /scratch/gw1b-class/users/hanc26/rq41-hc && bash rq41/ops/dryrun_suite.sh [--offline]
+# --offline reads datasets only from the local cache, exactly as the gpu suite stage now does.
 # writes rq41_outputs/suite-dryrun-<time>/ (synthetic, safe to delete later) and a log in rq41_logs/.
 set -uo pipefail
 U=/scratch/gw1b-class/users/$USER
@@ -14,6 +15,10 @@ stamp="$(date +%Y%m%d-%H%M%S)"
 LOG="$U/rq41_logs/suite_dryrun-$stamp.log"
 OUT="$U/rq41_outputs/suite-dryrun-$stamp"
 exec > >(tee -a "$LOG") 2>&1
+if [[ "${1:-}" == --offline ]]; then
+  export HF_DATASETS_OFFLINE=1 HF_HUB_OFFLINE=1
+  echo "offline: datasets come only from the local cache"
+fi
 nice -n 10 bin/gw1b-exec python -u -m rq41.suite_eval --fake-lm --out "$OUT"
 code=$?
 echo "dry run exit code: $code"

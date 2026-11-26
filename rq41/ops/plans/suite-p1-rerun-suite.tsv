@@ -1,0 +1,11 @@
+# rerun of the suite stage only, for the 7 priority-1 checkpoints whose suite stage hit the hugging face
+# api rate limit (http 429) on november 20. their restore, core3 and bpb stages already passed in
+# rq41_outputs/suite-p1-core-20261120-023353; the suite stage now reads datasets from the local cache only.
+# columns: label run step core3 hours stages
+e1-muon-1000 team3-e1-muon-lr4.8e-3-wd0.3-tok0.5B-s0 1000 no 3 restore,suite
+e1-muon-1907 team3-e1-muon-lr4.8e-3-wd0.3-tok0.5B-s0 1907 no 3 restore,suite
+e5-adamw-3814 team3-e5-adamw-lr4.8e-3-wd0.1-tok2B-s0 3814 no 3 restore,suite
+e5-muon-3000 team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0 3000 no 3 restore,suite
+e5-muon-3814 team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0 3814 no 3 restore,suite
+e6a-s1-11444 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1 11444 no 3 restore,suite
+e6a-s2-11444 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2 11444 no 3 restore,suite

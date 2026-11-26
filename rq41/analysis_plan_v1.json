@@ -1,0 +1,244 @@
+{
+  "plan": "rq41 analysis plan v1 (decision log d-02 to d-11), fixed november 20, 2026 before full-split results were opened",
+  "alpha": 0.05,
+  "replicates": 10000,
+  "bootstrap_seed": 0,
+  "h1_family": [
+    {
+      "task": "hellaswag",
+      "metric": "acc_norm"
+    },
+    {
+      "task": "arc_easy",
+      "metric": "acc_norm"
+    },
+    {
+      "task": "piqa",
+      "metric": "acc_norm"
+    },
+    {
+      "task": "lambada_openai",
+      "metric": "acc"
+    },
+    {
+      "task": "bpb",
+      "metric": "bits_per_byte"
+    },
+    {
+      "task": "winogrande",
+      "metric": "acc"
+    },
+    {
+      "task": "arc_challenge",
+      "metric": "acc_norm"
+    },
+    {
+      "task": "mmlu_continuation",
+      "metric": "acc_norm"
+    }
+  ],
+  "seed_sets": {
+    "primary_e6_adamw": {
+      "runs": [
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0",
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1",
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2"
+      ],
+      "earlier": 7630,
+      "later": 11444,
+      "role": "primary h1 comparison and seed spread (d-02 to d-05)"
+    },
+    "replication_e1b_adamw": {
+      "runs": [
+        "team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s0",
+        "team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s1",
+        "team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s2"
+      ],
+      "earlier": 2000,
+      "later": 3814,
+      "role": "replication under a cosine 1b-token schedule"
+    },
+    "secondary_e6_2b_branches": {
+      "runs": [
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok2B-s0",
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok2B-s1",
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok2B-s2"
+      ],
+      "earlier_runs": [
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0",
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s1",
+        "team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s2"
+      ],
+      "earlier": 6104,
+      "later": 7629,
+      "role": "secondary (d-20, added november 25 before branch results existed): branch from each seed's 1.6b trunk checkpoint, decayed to 2b tokens; spread = range of the three 2b branch finals"
+    }
+  },
+  "ladder": {
+    "adamw": [
+      [
+        "50m",
+        "team3-e1-adamw-lr4.8e-3-wd0.1-tok0.5B-s0",
+        1907
+      ],
+      [
+        "100m",
+        "team3-e1b-adamw-lr4.8e-3-wd0.1-tok1B-s0",
+        3814
+      ],
+      [
+        "200m",
+        "team3-e5-adamw-lr4.8e-3-wd0.1-tok2B-s0",
+        3814
+      ],
+      [
+        "350m",
+        "team3-e8-adamw-lr4.8e-3-wd0.1-tok3.5B-s0",
+        6675
+      ]
+    ],
+    "muon": [
+      [
+        "50m",
+        "team3-e1-muon-lr4.8e-3-wd0.3-tok0.5B-s0",
+        1907
+      ],
+      [
+        "100m",
+        "team3-e1b-muon-lr4.8e-3-wd0.1-tok1B-s0",
+        3814
+      ],
+      [
+        "200m",
+        "team3-e5-muon-lr4.8e-3-wd0.1-tok2B-s0",
+        3814
+      ],
+      [
+        "350m",
+        "team3-e8-muon-lr4.8e-3-wd0.1-tok3.5B-s0",
+        6675
+      ]
+    ]
+  },
+  "h2_format_pairs": [
+    {
+      "name": "hellaswag raw vs normalized",
+      "a": [
+        "hellaswag",
+        "acc"
+      ],
+      "b": [
+        "hellaswag",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "arc_easy raw vs normalized",
+      "a": [
+        "arc_easy",
+        "acc"
+      ],
+      "b": [
+        "arc_easy",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "piqa raw vs normalized",
+      "a": [
+        "piqa",
+        "acc"
+      ],
+      "b": [
+        "piqa",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "arc_challenge raw vs normalized",
+      "a": [
+        "arc_challenge",
+        "acc"
+      ],
+      "b": [
+        "arc_challenge",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "mmlu cloze raw vs normalized",
+      "a": [
+        "mmlu_continuation",
+        "acc"
+      ],
+      "b": [
+        "mmlu_continuation",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "mmlu lettered vs cloze",
+      "a": [
+        "mmlu",
+        "acc"
+      ],
+      "b": [
+        "mmlu_continuation",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "arc_easy lettered vs cloze",
+      "a": [
+        "rq41_hc_arc_easy_lettered",
+        "acc"
+      ],
+      "b": [
+        "arc_easy",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "arc_challenge lettered vs cloze",
+      "a": [
+        "rq41_hc_arc_challenge_lettered",
+        "acc"
+      ],
+      "b": [
+        "arc_challenge",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "piqa lettered vs cloze",
+      "a": [
+        "rq41_hc_piqa_lettered",
+        "acc"
+      ],
+      "b": [
+        "piqa",
+        "acc_norm"
+      ]
+    },
+    {
+      "name": "hellaswag lettered vs cloze",
+      "a": [
+        "rq41_hc_hellaswag_lettered",
+        "acc"
+      ],
+      "b": [
+        "hellaswag",
+        "acc_norm"
+      ]
+    }
+  ],
+  "h2_tau_floor": 0.8,
+  "h3": {
+    "task": "mmlu",
+    "metric": "acc",
+    "chance": 0.25,
+    "margin": 0.02,
+    "equivalence_interval": 0.9
+  },
+  "h2_lettered_note": "d-22, added november 26, 2026 before any lettered result existed: the playbook's main h2 test (cloze vs lettered) for arc_easy, arc_challenge, piqa and hellaswag, with han chen's task files in rq41/lettered_tasks_hc (named rq41_hc_*, not robel's files) and the same 8 ladder finals, verdict rule and tau floor as the other pairs. cloze side uses the primary metric acc_norm, as the mmlu pair does."
+}

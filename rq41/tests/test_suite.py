@@ -257,6 +257,17 @@ class BytesTests(unittest.TestCase):
         self.assertEqual(bpb.piece_bytes(sp).tolist(), [0, 0, 0, 1, 4, 2, 3])
 
 
+class StageTests(unittest.TestCase):
+    def test_stage_selection_for_reruns(self):
+        from rq41.suite_job import parse_stages
+        self.assertEqual(parse_stages("restore,core3,suite,bpb", True), ["restore", "core3", "suite", "bpb"])
+        self.assertEqual(parse_stages("restore,core3,suite,bpb", False), ["restore", "suite", "bpb"])
+        self.assertEqual(parse_stages("restore,suite", False), ["restore", "suite"])
+        for bad, core3 in (("suite", False), ("restore,suite,suite", False), ("restore,eval", False), ("restore,suite", True)):
+            with self.assertRaises(ValueError):
+                parse_stages(bad, core3)
+
+
 import unittest.mock  # noqa: E402  used by the compare test
 
 if __name__ == "__main__":

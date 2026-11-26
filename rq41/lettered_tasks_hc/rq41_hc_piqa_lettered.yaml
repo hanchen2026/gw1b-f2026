@@ -1,0 +1,19 @@
+# written by Han Chen for RQ4.1 (decision log d-22), november 26, 2026. these are NOT Robel's lettered task files.
+# rq41 lettered version of lm-eval's piqa (decision log d-22): same data, split and questions
+# (1838, validation split); only the prompt and scored options change. helpers in utils.py.
+task: rq41_hc_piqa_lettered
+dataset_path: baber/piqa
+training_split: train
+validation_split: validation
+doc_to_text: !function utils.piqa_text
+doc_to_choice: !function utils.piqa_letters
+doc_to_target: !function utils.piqa_gold
+output_type: multiple_choice
+description: "The following are multiple choice questions (with answers).\n\n"
+target_delimiter: " "
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

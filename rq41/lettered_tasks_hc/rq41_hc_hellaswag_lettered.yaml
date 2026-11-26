@@ -1,0 +1,20 @@
+# written by Han Chen for RQ4.1 (decision log d-22), november 26, 2026. these are NOT Robel's lettered task files.
+# rq41 lettered version of lm-eval's hellaswag (decision log d-22): same data, split, questions
+# (10042, validation split) and document cleaning; only the prompt and scored options change.
+task: rq41_hc_hellaswag_lettered
+dataset_path: Rowan/hellaswag
+training_split: train
+validation_split: validation
+process_docs: !function utils.hellaswag_process_docs
+doc_to_text: !function utils.hellaswag_text
+doc_to_choice: !function utils.hellaswag_letters
+doc_to_target: !function utils.hellaswag_gold
+output_type: multiple_choice
+description: "The following are multiple choice questions (with answers).\n\n"
+target_delimiter: " "
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

@@ -1,0 +1,5 @@
+# reproduction run for the protocol (decision log d-23, playbook d4): rescore one primary h1 checkpoint's
+# hellaswag, arc_easy and piqa from a fresh clone, following rq41/PROTOCOL.md only, then compare it
+# question by question with the original bundle (rq41/ops/compare_repro.py). about 1 gpu-hour.
+# columns: label run step core3 hours stages
+repro-e6a-s0-11444 team3-e6-100m-adamw-lr4.8e-3-wd0.1-tok3B-s0 11444 yes 3 restore,core3
