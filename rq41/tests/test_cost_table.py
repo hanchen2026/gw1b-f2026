@@ -71,7 +71,7 @@ class CostTableTests(unittest.TestCase):
         self.assertEqual(rows[RUN + "@11444"]["training_flops_6nd"], "")
         report = cost_table.summary(jobs, checkpoints, str(self.outputs), 2.0, 40)
         self.assertIn("GPU-hours, all jobs: **3.5**", report)
-        self.assertIn("did not complete (failed, cancelled, timed out, still running): 1.5", report)
+        self.assertIn("not mark completed (failed, cancelled, timed out, still running): 1.5", report)
 
     def test_main_writes_a_new_folder(self):
         out = Path(self.tmp.name) / "cost"

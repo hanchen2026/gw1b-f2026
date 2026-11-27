@@ -150,7 +150,8 @@ def summary(jobs, checkpoints, outputs, rate, budget):
                  time.strftime("%Y-%m-%d %H:%M"), outputs), "",
              "- Jobs: {} ({} still running or pending, counted so far)".format(len(jobs), len(running)),
              "- GPU-hours, all jobs: **{:.1f}** on {}".format(total, ", ".join(kinds) or "unknown GPUs"),
-             "- GPU-hours in jobs that did not complete (failed, cancelled, timed out, still running): {:.1f}".format(lost),
+             "- GPU-hours in jobs Slurm does not mark completed (failed, cancelled, timed out, still running): {:.1f}. "
+             "Stages that succeeded inside such jobs were kept, so this is not all wasted.".format(lost),
              "- Playbook evaluation budget: about {} A100-hours. These are {} hours; an A100 is faster, so the "
              "A100-equivalent use is lower than this total.".format(budget, "/".join(kinds) or "GPU"),
              "- Dollars: {}".format("{:.2f} at {} per GPU-hour".format(total * rate, rate) if rate is not None

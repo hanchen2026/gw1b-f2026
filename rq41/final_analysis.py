@@ -582,7 +582,9 @@ class Analysis:
                             if all(self.store.has(c, task, acc) for c in early + late) else None)
                 rows.append({"task": task, "seeds": seeds, "accuracy_metric": acc, "accuracy_change": acc_gaps,
                              "logprob_rises_in_every_seed": all(s["logprob_change_ci95"][0] is not None and
-                                                                s["logprob_change_ci95"][0] > 0 for s in seeds)})
+                                                                s["logprob_change_ci95"][0] > 0 for s in seeds),
+                             "share_rises_in_every_seed": None if any(s["share_change"] is None for s in seeds) else
+                             all(s["share_change_ci95"][0] is not None and s["share_change_ci95"][0] > 0 for s in seeds)})
             out["seed_sets"][name] = rows
         for optimizer, sizes in self.plan["ladder"].items():
             rows = []
@@ -764,21 +766,26 @@ def markdown(results, store, plan):
     gold = results.get("gold_logprob")
     if gold:
         lines += ["## Correct answer's log-probability (playbook phase 3, step 4; descriptive)", "",
-                  "Change from the earlier to the later checkpoint within each seed, on identical questions: mean "
-                  "log-likelihood of the correct answer (nats, summed over its tokens) and its probability share among "
-                  "the options. 95% bootstrap intervals; not part of the H1 test family.", ""]
+                  "Change from the earlier to the later checkpoint within each seed, on identical questions. Share: the "
+                  "correct answer's probability among the options (softmax over their log-likelihoods), the fairer "
+                  "measure of preferring the right answer. Log-prob: mean log-likelihood of the correct answer (nats, "
+                  "summed over its tokens), which also rises when text in general becomes more likely and is larger for "
+                  "long answers. 95% bootstrap intervals against zero, not against seed spread; not part of the H1 family.", ""]
         for name, rows in gold["seed_sets"].items():
             if not rows:
                 continue
             lines += ["**{}**".format(name), "",
-                      "| Task | Accuracy change per seed (points) | Log-prob change per seed [95% CI] | Share change per seed (points) | Log-prob rises in every seed |",
+                      "| Task | Accuracy change per seed (points) | Share change per seed [95% CI] (points) | Share rises in every seed | Log-prob change per seed [95% CI] |",
                       "| --- | --- | --- | --- | --- |"]
             for r in rows:
                 acc = ", ".join("{:+.2f}".format(100 * v) for v in r["accuracy_change"]) if r["accuracy_change"] else "n/a"
                 lp = "<br>".join("{:+.3f} [{}, {}]".format(s["logprob_change"], *("{:+.3f}".format(v) if v is not None else "n/a"
                                                                                   for v in s["logprob_change_ci95"])) for s in r["seeds"])
-                sh = ", ".join("{:+.2f}".format(100 * s["share_change"]) if s["share_change"] is not None else "n/a" for s in r["seeds"])
-                lines.append("| {} | {} | {} | {} | {} |".format(r["task"], acc, lp, sh, "yes" if r["logprob_rises_in_every_seed"] else "no"))
+                sh = "<br>".join("{:+.2f} [{}, {}]".format(100 * s["share_change"], *("{:+.2f}".format(100 * v) if v is not None else "n/a"
+                                                                                 for v in s["share_change_ci95"]))
+                                 if s["share_change"] is not None else "n/a" for s in r["seeds"])
+                rises = "n/a" if r["share_rises_in_every_seed"] is None else "yes" if r["share_rises_in_every_seed"] else "no"
+                lines.append("| {} | {} | {} | {} | {} |".format(r["task"], acc, sh, rises, lp))
             lines.append("")
     lines += [
         "## Signal to noise (Heineman et al. 2025)", "",

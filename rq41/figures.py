@@ -232,10 +232,10 @@ class Figures:
                 for ckpt, size in entries:
                     cloze, lettered = 100 * self.scores[(ckpt, tb, mb)][0], 100 * self.scores[(ckpt, ta, ma)][0]
                     ax.plot([0, 1], [cloze, lettered], color=color, lw=1.5, marker="o", ms=4, alpha=0.9)
-                    ends.append((lettered, "{} {}".format(size.upper(), "A" if opt == "adamw" else "M")))
-            self._end_labels(ax, ends)
+                    ends.append((cloze, "{} {}".format(size.upper(), "A" if opt == "adamw" else "M")))
+            self._end_labels(ax, ends, x=0, side="left")
             ax.set_xticks([0, 1], ["cloze\n({})".format(mb), "lettered\n({})".format(ma)])
-            ax.set_xlim(-0.2, 1.35)
+            ax.set_xlim(-0.75, 1.2)
             chance = CHANCE.get(tb)
             if chance:
                 ax.axhline(100 * chance, color=TEXT_2, lw=0.8, ls=":")
@@ -245,13 +245,14 @@ class Figures:
         fig.legend(handles, ["AdamW (A)", "Muon (M)"], loc="upper right", ncol=2, bbox_to_anchor=(1, 1.04))
         fig.suptitle("H2: the 8 ladder models under cloze and lettered scoring (dotted: chance)", x=0.01, ha="left", color=TEXT)
         fig.tight_layout()
-        self.save(fig, "h2_formats", "Each line is one ladder model: its score when answers are scored as text (cloze, "
-                                     "left) and when the model picks a letter (lettered, right). Crossing lines are "
-                                     "ranking changes; the H2 test is in h2_tau.")
+        self.save(fig, "h2_formats", "Each line is one ladder model (A = AdamW, M = Muon): its score when answers are "
+                                     "scored as text (cloze, left) and when the model picks a letter (lettered, right). "
+                                     "Under lettered scoring every model lands at the same chance-level score, so the "
+                                     "ranking information is lost; the H2 test is in h2_tau.")
 
     @staticmethod
-    def _end_labels(ax, ends):
-        """right-end labels, merged when models share a score and nudged apart so none overlap."""
+    def _end_labels(ax, ends, x=1, side="right"):
+        """labels at one end of a slopegraph, merged when models share a score and nudged apart so none overlap."""
         merged = []
         for y, label in sorted(ends):
             if merged and abs(merged[-1][0] - y) < 1e-9:
@@ -265,7 +266,9 @@ class Figures:
             spot = y if not placed or y - placed[-1] >= gap else placed[-1] + gap
             placed.append(spot)
             text = ", ".join(labels) if len(labels) <= 2 else "{} models".format(len(labels))
-            ax.annotate(text, (1, y), xytext=(1.06, spot), textcoords="data", color=TEXT_2, fontsize=6.5, va="center",
+            offset = 0.06 if side == "right" else -0.06
+            ax.annotate(text, (x, y), xytext=(x + offset, spot), textcoords="data", color=TEXT_2, fontsize=6.5, va="center",
+                        ha="left" if side == "right" else "right",
                         arrowprops=dict(arrowstyle="-", color=GRID, lw=0.6) if spot != y else None)
 
     # ----- h3
@@ -275,19 +278,30 @@ class Figures:
         if not rows:
             return self.skipped.append("h3_mmlu: no lettered MMLU results yet")
         low_band, high_band = h3["margin_interval"]
-        fig, ax = self.plt.subplots(figsize=(7.5, 0.22 * len(rows) + 1.3))
+        fig, ax = self.plt.subplots(figsize=(7.5, 0.16 * len(rows) + 1.4))
         ax.axvspan(100 * low_band, 100 * high_band, color=BAND, zorder=0)
         ax.axvline(25, color=TEXT_2, lw=0.8)
+        picked = [r["most_common_letter"] for r in rows]
+        letter = max(set(picked), key=picked.count)
+        baseline = 100 * h3["gold_letter_shares"][letter]
+        ax.axvline(baseline, color=SERIES[1], lw=1.2, ls="--")
+        ax.annotate("always answer {} = {:.1f}%".format(letter, baseline), (baseline, 1.0), xycoords=("data", "axes fraction"),
+                    xytext=(-4, 4), textcoords="offset points", ha="right", va="bottom", color=TEXT, fontsize=7.5)
+        ax.annotate("25% chance", (25, 1.0), xycoords=("data", "axes fraction"), xytext=(4, 4),
+                    textcoords="offset points", ha="left", va="bottom", color=TEXT_2, fontsize=7.5)
         for i, r in enumerate(rows):
             acc, (low, high) = 100 * r["acc"], r["ci90"]
             ax.errorbar([acc], [i], xerr=err(r["acc"], low, high, 100), color=SERIES[0], marker="o",
                         ms=3.5, elinewidth=1.2, capsize=0)
-        ax.set_yticks(range(len(rows)), [short(r["checkpoint"]) for r in rows], fontsize=6.5)
-        ax.invert_yaxis()
-        ax.set_xlabel("lettered MMLU accuracy (%), 90% interval")
-        ax.set_title("H3: lettered MMLU at every checkpoint vs chance (gray: 23% to 27% equivalence band)", loc="left")
-        self.save(fig, "h3_mmlu", "H3: lettered MMLU accuracy with 90% bootstrap intervals (within subject). An interval "
-                                  "inside the gray band means equivalent to 25% chance within 2 points (TOST).")
+        ax.set_yticks(range(len(rows)), [short(r["checkpoint"]) for r in rows], fontsize=6)
+        ax.set_ylim(len(rows) - 0.4, -0.6)
+        ax.set_xlim(min(22.0, baseline - 1.0), 100 * high_band + 0.5)
+        ax.set_xlabel("lettered MMLU accuracy (%), 90% interval; gray: 23% to 27% equivalence band")
+        ax.set_title("H3: lettered MMLU at every checkpoint", loc="left", pad=16)
+        self.save(fig, "h3_mmlu", "H3: lettered MMLU accuracy at every checkpoint with 90% bootstrap intervals (within "
+                                  "subject). Equivalence to chance needs the interval inside the gray 23% to 27% band. "
+                                  "Every checkpoint sits on the dashed line instead: the score of always answering {}, "
+                                  "the letter the models pick almost every time.".format(letter))
 
     def mmlu_letters(self):
         h3 = self.results.get("h3", {})
@@ -320,31 +334,38 @@ class Figures:
                                        "answer key (top). A model that always answers one letter scores exactly that "
                                        "letter's share of the key, which is why accuracy sits near 25%.")
 
-    # ----- correct answer's log-probability
+    # ----- correct answer's probability share among the options
     def gold_logprob(self):
-        gold = self.results.get("gold_logprob", {})
-        set_name = next((n for n in self.plan["seed_sets"] if gold.get("seed_sets", {}).get(n)), None)
-        if set_name is None:
+        gold = self.results.get("gold_logprob", {}).get("seed_sets", {})
+        sets = [n for n in self.plan["seed_sets"] if gold.get(n)]
+        if not sets:
             return self.skipped.append("gold_logprob: no seed set has log-probabilities yet")
-        rows = gold["seed_sets"][set_name]
-        fig, ax = self.plt.subplots(figsize=(8.5, 0.55 * len(rows) + 1.3))
-        ax.axvline(0, color=TEXT_2, lw=0.8)
-        for i, r in enumerate(rows):
-            for k, seed in enumerate(r["seeds"]):
-                y = i + (k - 1) * 0.18
-                value, (low, high) = seed["logprob_change"], seed["logprob_change_ci95"]
-                ax.errorbar([value], [y], xerr=err(value, low, high),
-                            color=SERIES[0], marker="o", ms=4, elinewidth=1.2, capsize=0)
-            if r["accuracy_change"]:
-                text = "accuracy {} pts".format(", ".join("{:+.1f}".format(100 * v) for v in r["accuracy_change"]))
-                ax.annotate(text, (1.02, i), xycoords=("axes fraction", "data"), color=TEXT_2, fontsize=7.5, va="center")
-        ax.set_yticks(range(len(rows)), [name(r["task"]) for r in rows])
-        ax.invert_yaxis()
-        ax.set_xlabel("change in mean log-probability of the correct answer (nats; right = more likely)")
-        ax.set_title("Is the correct answer becoming more likely? ({}, one dot per seed)".format(set_name), loc="left")
-        self.save(fig, "gold_logprob", "Change from the earlier to the later checkpoint in the correct answer's mean "
-                                       "log-probability, per seed, with 95% intervals; the accuracy change per seed is "
-                                       "on the right. A rise with flat accuracy is gradual learning that accuracy misses.")
+        tasks = [r["task"] for r in gold[sets[0]] if any(s["share_change"] is not None for s in r["seeds"])]
+        fig, axes = self.plt.subplots(1, len(sets), figsize=(3.6 * len(sets) + 1.2, 0.5 * len(tasks) + 1.6),
+                                      sharey=True, sharex=True, squeeze=False)
+        for ax, set_name in zip(axes.flat, sets):
+            rows = {r["task"]: r for r in gold[set_name]}
+            ax.axvline(0, color=TEXT_2, lw=0.8)
+            for i, task in enumerate(tasks):
+                for k, seed in enumerate(rows.get(task, {}).get("seeds", [])):
+                    if seed["share_change"] is None:
+                        continue
+                    value = 100 * seed["share_change"]
+                    low, high = seed["share_change_ci95"]
+                    ax.errorbar([value], [i + (k - 1) * 0.2], xerr=err(seed["share_change"], low, high, 100),
+                                color=SERIES[0], marker="o", ms=3.5, elinewidth=1.2, capsize=0)
+            ax.set_title(set_name, loc="left", fontsize=9)
+            ax.set_xlabel("change (points)")
+        axes.flat[0].set_yticks(range(len(tasks)), [name(t) for t in tasks])
+        axes.flat[0].set_ylim(len(tasks) - 0.4, -0.6)
+        fig.suptitle("Is the correct answer gaining probability over the wrong options? Earlier to later checkpoint, "
+                     "one dot per seed, 95% intervals", x=0.01, ha="left", color=TEXT, fontsize=10)
+        fig.tight_layout()
+        self.save(fig, "gold_logprob", "Change from the earlier to the later checkpoint in the correct answer's share of "
+                                       "probability among the options (softmax over the options' log-likelihoods), per "
+                                       "seed, with 95% bootstrap intervals against zero (not against seed spread, so a "
+                                       "weaker bar than H1). Right of zero: the model prefers the right answer more, even "
+                                       "where accuracy does not move. LAMBADA has a single target and is left out.")
 
     def run(self):
         for step in (self.ladder, self.h1, self.h2_tau, self.h2_formats, self.h3_mmlu, self.mmlu_letters, self.gold_logprob):
