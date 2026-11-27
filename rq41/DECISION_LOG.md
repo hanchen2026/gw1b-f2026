@@ -204,7 +204,11 @@ taken from D-13. Every question's result under `acc` and `acc_norm` is identical
 and so are all six task scores to four decimals. It is reported as "reproduced on every outcome, not
 within the log-likelihood tolerance"; the tolerance is not changed after the fact. The size fits
 floating-point differences between GPU runs, which is the likely cause but was not verified. No
-reported accuracy depends on these differences, because no outcome changed.
+reported accuracy depends on these differences, because no outcome changed. Detail from
+`rq41/ops/compare_repro.py`: 268 of 53,345 answer log-likelihoods (0.5%) differ by more than 1e-5;
+the largest relative difference is 6.6e-7, consistent with 32-bit floating-point rounding; the
+smallest gap between any question's top two raw log-likelihoods is 1.75e-3, 14 times the largest
+difference, so no raw-score answer could have changed.
 
 ## Agreement
 
