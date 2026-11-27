@@ -196,6 +196,16 @@ FLOPs as 6 x parameters x tokens) and the D-23 reproduction (`rq41/ops/plans/sui
 checked with `rq41/ops/compare_repro.py` at the D-13 tolerance of 1e-5) are described in
 `rq41/PROTOCOL.md`.
 
+**D-25 (November 27, 2026, written after the reproduction result).** The D-23 reproduction, one job
+run from a fresh clone of the `rq41-hc` branch that rescored HellaSwag, ARC-Easy and PIQA for E6
+seed 0 at step 11444 (`rq41/ops/plans/suite-p6-reproduce.tsv`), does not meet the stated criterion:
+answer log-likelihoods differ from the original by up to 1.2e-4 nats, above the 1e-5 tolerance
+taken from D-13. Every question's result under `acc` and `acc_norm` is identical (14,256 questions),
+and so are all six task scores to four decimals. It is reported as "reproduced on every outcome, not
+within the log-likelihood tolerance"; the tolerance is not changed after the fact. The size fits
+floating-point differences between GPU runs, which is the likely cause but was not verified. No
+reported accuracy depends on these differences, because no outcome changed.
+
 ## Agreement
 
 - Han Chen: proposed November 20, 2026; sole sign-off from November 26, 2026 (D-23)
