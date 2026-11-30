@@ -2,3 +2,31 @@ temp1.md
 temp2.md
 temp3.md
 results_local/
+
+# local helpers, superseded launchers and tests: useful on the Mac and Pegasus, but no reported
+# RQ4.1 result depends on them. they stay on disk; git just doesn't track them.
+tests/
+/evaluate_team3_350m.sh
+/handoff.py
+/submit_350m.py
+/submit_full.py
+ops/cancel_pending.sh
+ops/check_1b_ready.py
+ops/check_merge_into_omar.sh
+ops/check_state.sh
+ops/check_team_updates.sh
+ops/check_wave.sh
+ops/copy_to_pegasus.sh
+ops/inspect_ladder.sh
+ops/inspect_member_outputs.sh
+ops/inspect_results.py
+ops/inspect_runs.py
+ops/inspect_seed_candidates.sh
+ops/inspect_team4_activity.sh
+ops/list_results.py
+ops/make_omar_pr_branch.sh
+ops/pack_for_review.sh
+ops/results_ledger.py
+ops/spot_check_bootstrap.py
+ops/submit_pairs.sh
+ops/submit_wave1.sh

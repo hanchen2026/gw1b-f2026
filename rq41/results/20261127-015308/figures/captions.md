@@ -1,0 +1,13 @@
+# RQ4.1 figures
+
+From `/scratch/gw1b-class/users/hanc26/rq41_analysis/20261127-015308`. PNG for slides, SVG for the report.
+
+- **ladder**: Each benchmark's score for the 50M to 350M ladder finals, AdamW and Muon, with 95% bootstrap intervals over questions. Dotted line: chance.
+- **h1_primary_e6_adamw**: H1 (primary_e6_adamw, step 7630 to 11444): each dot is one seed's improvement with its 95% paired bootstrap interval. A benchmark separates the checkpoints when every seed's interval clears the gray seed-spread band (Holm-Bonferroni across the measures).
+- **h1_replication_e1b_adamw**: H1 (replication_e1b_adamw, step 2000 to 3814): each dot is one seed's improvement with its 95% paired bootstrap interval. A benchmark separates the checkpoints when every seed's interval clears the gray seed-spread band (Holm-Bonferroni across the measures).
+- **h1_secondary_e6_2b_branches**: H1 (secondary_e6_2b_branches, step 6104 to 7629): each dot is one seed's improvement with its 95% paired bootstrap interval. A benchmark separates the checkpoints when every seed's interval clears the gray seed-spread band (Holm-Bonferroni across the measures).
+- **h2_tau**: H2: agreement between the rankings of the 8 ladder finals under two scoring formats (Kendall tau-b, 95% paired bootstrap interval). The verdict also needs a significant reversal of some pair of models (supported) or a lower bound at or above the 0.8 floor (not supported).
+- **h2_formats**: Each line is one ladder model (A = AdamW, M = Muon): its score when answers are scored as text (cloze, left) and when the model picks a letter (lettered, right). Under lettered scoring every model lands at the same chance-level score, so the ranking information is lost; the H2 test is in h2_tau.
+- **h3_mmlu**: H3: lettered MMLU accuracy at every checkpoint with 90% bootstrap intervals (within subject). Equivalence to chance needs the interval inside the gray 23% to 27% band. Every checkpoint sits on the dashed line instead: the score of always answering A, the letter the models pick almost every time.
+- **mmlu_letters**: Share of each predicted letter on lettered MMLU for the ladder finals, against the answer key (top). A model that always answers one letter scores exactly that letter's share of the key, which is why accuracy sits near 25%.
+- **gold_logprob**: Change from the earlier to the later checkpoint in the correct answer's share of probability among the options (softmax over the options' log-likelihoods), per seed, with 95% bootstrap intervals against zero (not against seed spread, so a weaker bar than H1). Right of zero: the model prefers the right answer more, even where accuracy does not move. LAMBADA has a single target and is left out.

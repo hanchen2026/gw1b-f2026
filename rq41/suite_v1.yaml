@@ -1,0 +1,49 @@
+# rq41 suite v1: the frozen evaluation suite (playbook d1), restated in one file.
+# the pinned commits and split sizes that jobs actually enforce live in pilot_revisions.json,
+# suite_v1_revisions.json and lettered_revisions.json; tests/test_suite_spec.py checks that this file
+# matches them, so the two can never drift apart. decisions and dates: DECISION_LOG.md (d-06, d-08,
+# d-13, d-14, d-17, d-22). written by han chen for rq41; the frozen choices themselves date from
+# november 20, 2026 (lettered tasks: november 26, 2026).
+suite: v1
+software:
+  lm_eval: 0.4.13
+  num_fewshot: 0
+  selection: complete evaluation splits, no limit
+  dataset_access: pinned commits, read from the local hugging face cache (offline)
+  records: one line per question with every answer's log-likelihood
+scoring_rules:
+  acc: argmax of the summed answer log-likelihood
+  acc_norm: argmax of the summed answer log-likelihood divided by the answer's length in characters (not tokens)
+  lambada_acc: exact greedy match of every token of the target word; no chance level
+tasks:
+  - {name: hellaswag, split: validation, questions: 10042, format: cloze, primary: acc_norm, also: [acc],
+     dataset: Rowan/hellaswag, commit: 218ec52e09a7e7462a5400043bb9a69a41d06b76, batch_size: 2}
+  - {name: arc_easy, split: test, questions: 2376, format: cloze, primary: acc_norm, also: [acc],
+     dataset: allenai/ai2_arc, commit: 210d026faf9955653af8916fad021475a3f00453, batch_size: 2}
+  - {name: piqa, split: validation, questions: 1838, format: cloze, primary: acc_norm, also: [acc],
+     dataset: baber/piqa, commit: 142f6d7367fd9877f0fb3b5734ea6a545f54cdd1, batch_size: 2}
+  - {name: arc_challenge, split: test, questions: 1172, format: cloze, primary: acc_norm, also: [acc],
+     dataset: allenai/ai2_arc, commit: 210d026faf9955653af8916fad021475a3f00453, batch_size: 4}
+  - {name: winogrande, split: validation, questions: 1267, format: partial scoring, primary: acc, also: [],
+     dataset: allenai/winogrande, commit: 01e74176c63542e6b0bcb004dcdea22d94fb67b5, batch_size: 4}
+  - {name: lambada_openai, split: test, questions: 5153, format: last word, primary: acc, also: [],
+     dataset: EleutherAI/lambada_openai, commit: 900124bf3b8235c6daf21033af9948b3f07346c4, batch_size: 4}
+  - {name: mmlu_continuation, split: test, questions: 14042, format: cloze, primary: acc_norm, also: [acc],
+     dataset: cais/mmlu, commit: c30699e8356da336a370243923dbaf21066bb9fe, batch_size: 4}
+  - {name: mmlu, split: test, questions: 14042, format: lettered, primary: acc, also: [],
+     dataset: cais/mmlu, commit: c30699e8356da336a370243923dbaf21066bb9fe, batch_size: 4}
+  - {name: rq41_hc_arc_easy_lettered, split: test, questions: 2376, format: lettered, primary: acc, also: [],
+     dataset: allenai/ai2_arc, commit: 210d026faf9955653af8916fad021475a3f00453, batch_size: 4}
+  - {name: rq41_hc_arc_challenge_lettered, split: test, questions: 1172, format: lettered, primary: acc, also: [],
+     dataset: allenai/ai2_arc, commit: 210d026faf9955653af8916fad021475a3f00453, batch_size: 4}
+  - {name: rq41_hc_piqa_lettered, split: validation, questions: 1838, format: lettered, primary: acc, also: [],
+     dataset: baber/piqa, commit: 142f6d7367fd9877f0fb3b5734ea6a545f54cdd1, batch_size: 4}
+  - {name: rq41_hc_hellaswag_lettered, split: validation, questions: 10042, format: lettered, primary: acc, also: [],
+     dataset: Rowan/hellaswag, commit: 218ec52e09a7e7462a5400043bb9a69a41d06b76, batch_size: 4}
+bits_per_byte:
+  data: /scratch/gw1b-class/data/fineweb-edu-10B/val
+  windows: 400
+  layout: the first 50 batches of 8 windows, read in order, 2048 scored tokens each
+  bytes: utf-8 length of each target piece; word marker counts as a space, byte pieces 1, control and unknown pieces 0
+  primary: bits_per_byte (lower is better)
+statistics: analysis_plan_v1.json

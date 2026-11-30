@@ -36,6 +36,7 @@ question. Dataset commits are pinned; a job stops if any download is not routed 
   available for every multiple-choice question (playbook D2 and phase 3, step 4).
 - Pins and sizes live in `rq41/pilot_revisions.json` (first three tasks), `rq41/suite_v1_revisions.json`
   (ARC-Challenge to MMLU) and `rq41/lettered_revisions.json` (lettered tasks). They are never edited.
+  `rq41/suite_v1.yaml` restates the whole suite in one file.
 
 **Statistics (D-05, D-09 to D-11).** Paired percentile bootstrap over questions, 10,000
 replicates, seed 0, within subject for MMLU and by window for bits per byte. H1: a benchmark
@@ -73,6 +74,11 @@ GPU jobs. Run each command from the checkout root, for example
    under `rq41_analysis/` with `summary.md` (all tables), `scores.csv` and `results.json`.
 5. **Figures**: `bash rq41/ops/make_figures.sh` (or `python -m rq41.figures FOLDER` on a laptop).
 6. **Cost**: `python3 rq41/ops/cost_table.py` (Slurm accounting for every job).
+7. **Check the analysis** (CPU, seconds to minutes):
+   `python3 rq41/ops/verify_analysis.py FOLDER` recomputes every number and verdict rule with code
+   that shares nothing with the analysis.
+8. **Verdicts and hand-offs**: `python3 rq41/ops/verdict_table.py FOLDER` (D8, each row traced to its
+   batches); `python3 rq41/ops/make_handoff.py FOLDER` (score files for RQ4.2 and Team 3).
 
 A new task file or code path is first run as a full-split dry run with a fake model
 (`bash rq41/ops/dryrun_suite.sh --offline`, `bash rq41/ops/dryrun_lettered.sh`), never as a GPU smoke test.

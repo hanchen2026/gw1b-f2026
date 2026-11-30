@@ -1,0 +1,158 @@
+PASS  results.json was made with 10000 replicates, as the plan says
+PASS  coverage: every planned checkpoint has every H1 measure (25 checkpoints)
+PASS  coverage: every score uses the full split (788 rows)
+PASS  h1 primary_e6_adamw: all 8 measures tested
+PASS  h1 primary_e6_adamw hellaswag: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw hellaswag: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw hellaswag: verdict follows the rule (separates)
+PASS  h1 primary_e6_adamw hellaswag: every seed's 95% lower bound clears the spread
+PASS  h1 primary_e6_adamw arc_easy: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw arc_easy: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw arc_easy: verdict follows the rule (separates)
+PASS  h1 primary_e6_adamw arc_easy: every seed's 95% lower bound clears the spread
+PASS  h1 primary_e6_adamw piqa: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw piqa: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw piqa: verdict follows the rule (inconclusive)
+PASS  h1 primary_e6_adamw lambada_openai: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw lambada_openai: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw lambada_openai: verdict follows the rule (separates)
+PASS  h1 primary_e6_adamw lambada_openai: every seed's 95% lower bound clears the spread
+PASS  h1 primary_e6_adamw bpb: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw bpb: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw bpb: verdict follows the rule (separates)
+PASS  h1 primary_e6_adamw bpb: every seed's 95% lower bound clears the spread
+PASS  h1 primary_e6_adamw winogrande: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw winogrande: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw winogrande: verdict follows the rule (inconclusive)
+PASS  h1 primary_e6_adamw arc_challenge: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw arc_challenge: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw arc_challenge: verdict follows the rule (inconclusive)
+PASS  h1 primary_e6_adamw mmlu_continuation: scores, spread and gaps match scores.csv
+PASS  h1 primary_e6_adamw mmlu_continuation: Holm-adjusted p recomputes
+PASS  h1 primary_e6_adamw mmlu_continuation: verdict follows the rule (inconclusive)
+PASS  h1 replication_e1b_adamw: all 8 measures tested
+PASS  h1 replication_e1b_adamw hellaswag: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw hellaswag: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw hellaswag: verdict follows the rule (inconclusive)
+PASS  h1 replication_e1b_adamw arc_easy: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw arc_easy: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw arc_easy: verdict follows the rule (inconclusive)
+PASS  h1 replication_e1b_adamw piqa: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw piqa: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw piqa: verdict follows the rule (inconclusive)
+PASS  h1 replication_e1b_adamw lambada_openai: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw lambada_openai: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw lambada_openai: verdict follows the rule (separates)
+PASS  h1 replication_e1b_adamw lambada_openai: every seed's 95% lower bound clears the spread
+PASS  h1 replication_e1b_adamw bpb: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw bpb: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw bpb: verdict follows the rule (separates)
+PASS  h1 replication_e1b_adamw bpb: every seed's 95% lower bound clears the spread
+PASS  h1 replication_e1b_adamw winogrande: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw winogrande: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw winogrande: verdict follows the rule (inconclusive)
+PASS  h1 replication_e1b_adamw arc_challenge: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw arc_challenge: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw arc_challenge: verdict follows the rule (inconclusive)
+PASS  h1 replication_e1b_adamw mmlu_continuation: scores, spread and gaps match scores.csv
+PASS  h1 replication_e1b_adamw mmlu_continuation: Holm-adjusted p recomputes
+PASS  h1 replication_e1b_adamw mmlu_continuation: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches: all 8 measures tested
+PASS  h1 secondary_e6_2b_branches hellaswag: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches hellaswag: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches hellaswag: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches arc_easy: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches arc_easy: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches arc_easy: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches piqa: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches piqa: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches piqa: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches lambada_openai: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches lambada_openai: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches lambada_openai: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches bpb: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches bpb: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches bpb: verdict follows the rule (separates)
+PASS  h1 secondary_e6_2b_branches bpb: every seed's 95% lower bound clears the spread
+PASS  h1 secondary_e6_2b_branches winogrande: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches winogrande: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches winogrande: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches arc_challenge: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches arc_challenge: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches arc_challenge: verdict follows the rule (inconclusive)
+PASS  h1 secondary_e6_2b_branches mmlu_continuation: scores, spread and gaps match scores.csv
+PASS  h1 secondary_e6_2b_branches mmlu_continuation: Holm-adjusted p recomputes
+PASS  h1 secondary_e6_2b_branches mmlu_continuation: verdict follows the rule (inconclusive)
+PASS  ladder adamw: Holm across 24 steps recomputes
+PASS  ladder adamw hellaswag: scores match scores.csv
+PASS  ladder adamw hellaswag: monotone flag follows the rule
+PASS  ladder adamw arc_easy: scores match scores.csv
+PASS  ladder adamw arc_easy: monotone flag follows the rule
+PASS  ladder adamw piqa: scores match scores.csv
+PASS  ladder adamw piqa: monotone flag follows the rule
+PASS  ladder adamw lambada_openai: scores match scores.csv
+PASS  ladder adamw lambada_openai: monotone flag follows the rule
+PASS  ladder adamw bpb: scores match scores.csv
+PASS  ladder adamw bpb: monotone flag follows the rule
+PASS  ladder adamw winogrande: scores match scores.csv
+PASS  ladder adamw winogrande: monotone flag follows the rule
+PASS  ladder adamw arc_challenge: scores match scores.csv
+PASS  ladder adamw arc_challenge: monotone flag follows the rule
+PASS  ladder adamw mmlu_continuation: scores match scores.csv
+PASS  ladder adamw mmlu_continuation: monotone flag follows the rule
+PASS  ladder muon: Holm across 24 steps recomputes
+PASS  ladder muon hellaswag: scores match scores.csv
+PASS  ladder muon hellaswag: monotone flag follows the rule
+PASS  ladder muon arc_easy: scores match scores.csv
+PASS  ladder muon arc_easy: monotone flag follows the rule
+PASS  ladder muon piqa: scores match scores.csv
+PASS  ladder muon piqa: monotone flag follows the rule
+PASS  ladder muon lambada_openai: scores match scores.csv
+PASS  ladder muon lambada_openai: monotone flag follows the rule
+PASS  ladder muon bpb: scores match scores.csv
+PASS  ladder muon bpb: monotone flag follows the rule
+PASS  ladder muon winogrande: scores match scores.csv
+PASS  ladder muon winogrande: monotone flag follows the rule
+PASS  ladder muon arc_challenge: scores match scores.csv
+PASS  ladder muon arc_challenge: monotone flag follows the rule
+PASS  ladder muon mmlu_continuation: scores match scores.csv
+PASS  ladder muon mmlu_continuation: monotone flag follows the rule
+PASS  optimizers: Holm across 32 comparisons recomputes
+PASS  optimizers: every Muon minus AdamW point matches scores.csv
+PASS  h2 hellaswag raw vs normalized: tau-b recomputes (1.000)
+PASS  h2 hellaswag raw vs normalized: verdict follows the rule (not supported)
+PASS  h2 arc_easy raw vs normalized: tau-b recomputes (1.000)
+PASS  h2 arc_easy raw vs normalized: verdict follows the rule (not supported)
+PASS  h2 piqa raw vs normalized: tau-b recomputes (0.929)
+PASS  h2 piqa raw vs normalized: verdict follows the rule (inconclusive)
+PASS  h2 arc_challenge raw vs normalized: tau-b recomputes (0.643)
+PASS  h2 arc_challenge raw vs normalized: verdict follows the rule (inconclusive)
+PASS  h2 mmlu cloze raw vs normalized: tau-b recomputes (1.000)
+PASS  h2 mmlu cloze raw vs normalized: verdict follows the rule (inconclusive)
+PASS  h2 mmlu lettered vs cloze: tau-b recomputes (0.214)
+PASS  h2 mmlu lettered vs cloze: verdict follows the rule (inconclusive)
+PASS  h2 arc_easy lettered vs cloze: tau-b recomputes (-0.371)
+PASS  h2 arc_easy lettered vs cloze: verdict follows the rule (inconclusive)
+PASS  h2 arc_challenge lettered vs cloze: tau-b recomputes (nan)
+PASS  h2 arc_challenge lettered vs cloze: verdict follows the rule (inconclusive)
+PASS  h2 piqa lettered vs cloze: tau-b recomputes (0.071)
+PASS  h2 piqa lettered vs cloze: verdict follows the rule (inconclusive)
+PASS  h2 hellaswag lettered vs cloze: tau-b recomputes (0.296)
+PASS  h2 hellaswag lettered vs cloze: verdict follows the rule (inconclusive)
+PASS  h3: equivalence band is chance plus or minus the margin
+PASS  h3: 54 checkpoints, accuracy and both flags follow their intervals
+PASS  h3: 'every checkpoint equivalent' follows the rows
+PASS  h3: every checkpoint with lettered MMLU is in the table (54)
+PASS  snr hellaswag: signal, noise (10 runs) and ratio recompute
+PASS  snr arc_easy: signal, noise (10 runs) and ratio recompute
+PASS  snr piqa: signal, noise (10 runs) and ratio recompute
+PASS  snr lambada_openai: signal, noise (10 runs) and ratio recompute
+PASS  snr bpb: signal, noise (10 runs) and ratio recompute
+PASS  snr winogrande: signal, noise (10 runs) and ratio recompute
+PASS  snr arc_challenge: signal, noise (10 runs) and ratio recompute
+PASS  snr mmlu_continuation: signal, noise (10 runs) and ratio recompute
+
+borderline (descriptive):
+  replication_e1b_adamw hellaswag: every seed's 95% lower bound clears the spread (0.0043, 0.0025, 0.0067 vs 0.0024), but not after Holm across 8 measures (adjusted p 0.149)
+
+ALL CHECKS PASS

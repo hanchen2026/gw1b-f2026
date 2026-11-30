@@ -210,6 +210,19 @@ the largest relative difference is 6.6e-7, consistent with 32-bit floating-point
 smallest gap between any question's top two raw log-likelihoods is 1.75e-3, 14 times the largest
 difference, so no raw-score answer could have changed.
 
+**D-26 (November 29, 2026, 20:55 ET, before any 1.15B result existed).** A read-only check of
+`/scratch/gw1b-class/teams/team3/runs` found one run with 1.15B-architecture checkpoints written by
+the D-16 cut-off:
+`team3-e10-resv-test` (Muon; d_model 1792, 32 layers, 28 heads), steps 4500, 5000 and 5500 (4.72B, 5.24B
+and 5.77B tokens, written November 28 between 10:42 and 22:32 ET). The run has no `summary.json`, its
+config sets 10,000 steps, no Slurm job for it was running on November 29 and no checkpoint was written
+after November 28, so it is an unfinished run stopped about halfway through its schedule. The other
+1.15B runs (`team3-e7-*-1p15b-*`) are the 100 to 200-step speed tests of D-21. These checkpoints are not
+scored. This departs from D-16, which planned to score 1.15B checkpoints that existed by November 28 and
+assumed a finished run: one unfinished single-seed run cannot be compared with the ladder finals (10
+tokens per parameter, full schedule), cannot be tested against seed noise, and bears on none of H1 to
+H3, which concern sub-1B models. The findings stay limited to the 50M, 100M, 200M and 350M models.
+
 ## Agreement
 
 - Han Chen: proposed November 20, 2026; sole sign-off from November 26, 2026 (D-23)
