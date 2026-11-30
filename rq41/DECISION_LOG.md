@@ -223,6 +223,20 @@ assumed a finished run: one unfinished single-seed run cannot be compared with t
 tokens per parameter, full schedule), cannot be tested against seed noise, and bears on none of H1 to
 H3, which concern sub-1B models. The findings stay limited to the 50M, 100M, 200M and 350M models.
 
+**November 29, 2026, 23:00 ET, before any 1.15B result existed: scoring one 1.15B checkpoint.** After
+the course instructor
+asked Team 4 to track benchmark performance on the production checkpoints, and because H3 leaves open
+whether the letter bias persists at 1B, one checkpoint of the run in the previous entry is scored after all:
+`team3-e10-resv-test`, step 5500 (5.77B tokens), its latest retained checkpoint. Stages: suite
+(ARC-Challenge, Winogrande, LAMBADA, MMLU lettered and cloze), lettered (ARC-Easy, ARC-Challenge, PIQA,
+HellaSwag) and bits per byte; HellaSwag, ARC-Easy and PIQA cloze are not rescored. Job plan:
+`rq41/ops/plans/suite-p7-e10-1b.tsv`. The run has no `summary.json`, so `rq41/ops/submit_suite.sh` now
+accepts an unfinished run only when `RQ41_ALLOW_UNFINISHED` names it. Reporting is descriptive and kept
+apart from the frozen sub-1B analysis (`rq41/results/20261127-015308/`), whose verdicts do not change: each
+task's score with its 95% interval, and for every lettered task the share of each predicted letter next to
+the always-same-letter baseline. With one unfinished checkpoint of one seed, nothing is tested against seed
+noise and no H1 to H3 verdict is drawn from it. The previous entry still applies to steps 4500 and 5000, which stay unscored.
+
 ## Agreement
 
 - Han Chen: proposed November 20, 2026; sole sign-off from November 26, 2026 (D-23)

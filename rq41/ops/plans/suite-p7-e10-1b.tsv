@@ -1,0 +1,8 @@
+# decision log entry of november 29, 2026, 23:00 et: team 3's 1.15B muon run team3-e10-resv-test (unfinished; stopped near step 5,800 of
+# 10,000) at its latest retained checkpoint, step 5500 (5.77B tokens). descriptive only, kept apart from the
+# frozen sub-1B analysis. stages: suite (arc-challenge, winogrande, lambada, mmlu lettered and cloze),
+# lettered (arc-easy, arc-challenge, piqa, hellaswag) and bpb. hellaswag, arc-easy and piqa cloze are not
+# rescored (core3 off). the run has no summary.json, so submit with RQ41_ALLOW_UNFINISHED=team3-e10-resv-test.
+# 12 is the wall-time limit in hours, an upper bound; the expected use is about 4 to 7 v100-hours (not measured).
+# columns: label run step core3 hours stages
+e10-1b-5500  team3-e10-resv-test  5500  no  12  restore,suite,lettered,bpb

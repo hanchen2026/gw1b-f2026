@@ -42,7 +42,12 @@ labels=(); gpu_hours=0
 for row in "${plan[@]}"; do
   read -r label run step core3 hours stages <<< "$row"
   labels+=("$label"); gpu_hours=$(( gpu_hours + hours ))
-  grep -q '"finished": *true' "$run/summary.json" || { echo "$run: training not finished" >&2; exit 1; }
+  if ! grep -qs '"finished": *true' "$run/summary.json"; then
+    # an unfinished run is scored only when named on purpose (decision log entry of november 29, 2026, 23:00 et)
+    [[ "$(basename "$run")" == "${RQ41_ALLOW_UNFINISHED:-}" ]] || {
+      echo "$run: training not finished (set RQ41_ALLOW_UNFINISHED=$(basename "$run") to score it anyway)" >&2; exit 1; }
+    echo "  note: $(basename "$run") is unfinished; scoring it because RQ41_ALLOW_UNFINISHED names it"
+  fi
   [[ -f "$run/checkpoints/$step/meta/metadata" ]] || { echo "$run: step $step not retained" >&2; exit 1; }
   printf '  %-18s %-48s step %-6s core3=%-3s %sh  %s\n' "$label" "$(basename "$run")" "$step" "$core3" "$hours" "$stages"
 done

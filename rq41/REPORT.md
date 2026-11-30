@@ -81,11 +81,11 @@ In the **cloze** format the text of each answer is scored as a continuation of t
 
 ### 4.1 Pre-registration
 
-Every test rule below was written into a dated decision log on November 20, 2026, before any full-split result was opened; only small pilots (500 and 50 questions) had been seen. Later entries are dated and were each written before the results they govern exist, except one entry that reports the reproduction result. No rule was changed after its results were seen. Decision-log entries are cited as D-xx.
+Every test rule below was written into a dated decision log on November 20, 2026, before any full-split result was opened; only small pilots (500 and 50 questions) had been seen. Later entries are dated and were each written before the results they govern exist, except one entry that reports the reproduction result. No rule was changed after its results were seen.
 
 ### 4.2 Intervals
 
-All intervals are percentile bootstraps over questions with 10,000 replicates (D-09): MMLU is resampled within subject and bits per byte by window. Comparisons between two checkpoints are paired, resampling the same questions for both. We use 10,000 replicates rather than the playbook's 1,000 because the smallest Holm threshold, 0.05/8, leaves only about 6 replicates in the tail at 1,000.
+All intervals are percentile bootstraps over questions with 10,000 replicates: MMLU is resampled within subject and bits per byte by window. Comparisons between two checkpoints are paired, resampling the same questions for both. We use 10,000 replicates rather than the playbook's 1,000 because the smallest Holm threshold, 0.05/8, leaves only about 6 replicates in the tail at 1,000.
 
 ### 4.3 H1: separation beyond seed noise
 
@@ -95,19 +95,19 @@ For measure *b* and seed *s*, the gap *g* is the later checkpoint's score minus 
 p_{b,s} = \Pr^{*}\left(g^{*}_{b,s} \le \tau_b\right), \qquad p_b = \max_{s} p_{b,s}
 ```
 
-Holm-Bonferroni correction (Holm, 1979) runs across the eight measures at 0.05 (D-05). A measure **separates** when its adjusted p is at most 0.05. It **does not separate** when, in every seed, its adjusted interval for the gap lies inside the spread band from minus tau to plus tau. Otherwise it is **inconclusive**. The rule is applied separately to each of the three seed sets in Table 1.
+Holm-Bonferroni correction (Holm, 1979) runs across the eight measures at 0.05. A measure **separates** when its adjusted p is at most 0.05. It **does not separate** when, in every seed, its adjusted interval for the gap lies inside the spread band from minus tau to plus tau. Otherwise it is **inconclusive**. The rule is applied separately to each of the three seed sets in Table 1.
 
 ### 4.4 H2: ranking under two formats
 
-For each benchmark and pair of formats, we rank the 8 ladder finals under each format and compute Kendall's tau-b (Kendall, 1945) with a paired bootstrap interval (D-10). H2 is **supported** if some pair of models reverses order between formats with both paired 95% intervals excluding zero. It is **not supported** if no such reversal exists and the lower end of the tau interval is at least 0.8. Otherwise it is **inconclusive**. Ten format pairs are tested: raw against length-normalized accuracy for HellaSwag, ARC-Easy, PIQA, ARC-Challenge and MMLU cloze, and lettered acc against cloze acc\_norm for MMLU, ARC-Easy, ARC-Challenge, PIQA and HellaSwag.
+For each benchmark and pair of formats, we rank the 8 ladder finals under each format and compute Kendall's tau-b (Kendall, 1945) with a paired bootstrap interval. H2 is **supported** if some pair of models reverses order between formats with both paired 95% intervals excluding zero. It is **not supported** if no such reversal exists and the lower end of the tau interval is at least 0.8. Otherwise it is **inconclusive**. Ten format pairs are tested: raw against length-normalized accuracy for HellaSwag, ARC-Easy, PIQA, ARC-Challenge and MMLU cloze, and lettered acc against cloze acc\_norm for MMLU, ARC-Easy, ARC-Challenge, PIQA and HellaSwag.
 
 ### 4.5 H3: MMLU against chance
 
-Lettered MMLU accuracy is tested for equivalence to 25% with two one-sided tests (TOST; Schuirmann, 1987) and a margin of 2 points: a checkpoint is equivalent to chance if its 90% interval lies inside \[23%, 27%\] (D-11). H3 holds only if every one of the 54 checkpoints passes. We also report whether each 95% interval excludes 25%, and the share of each predicted letter.
+Lettered MMLU accuracy is tested for equivalence to 25% with two one-sided tests (TOST; Schuirmann, 1987) and a margin of 2 points: a checkpoint is equivalent to chance if its 90% interval lies inside \[23%, 27%\]. H3 holds only if every one of the 54 checkpoints passes. We also report whether each 95% interval excludes 25%, and the share of each predicted letter.
 
 ### 4.6 Descriptive measures
 
-Three measures are reported outside the test families. The **probability share** of the correct answer (D-24) uses each option's summed log-likelihood:
+Three measures are reported outside the test families. The **probability share** of the correct answer uses each option's summed log-likelihood:
 
 ```math
 \pi_i = \frac{\exp(\ell_{i,\mathrm{gold}})}{\sum_{j} \exp(\ell_{i,j})}
@@ -271,7 +271,7 @@ For checkpoints below 1B parameters, four measures carry the decisions: bits per
 | Winogrande | drop below 1B | never separates; no growth with size; share never moves |
 | Any lettered format, MMLU included | drop below 1B | every model scores the always-A baseline |
 
-ARC-Challenge, MMLU and the lettered formats should be revisited at 1B parameters and above. At 350M the first models stop answering only "A", which is where these tests may begin to work; the only 1B-scale checkpoints available came from an unfinished run and were not scored (D-26), so this remains untested.
+ARC-Challenge, MMLU and the lettered formats should be revisited at 1B parameters and above. At 350M the first models stop answering only "A", which is where these tests may begin to work; the only 1B-scale checkpoints available came from an unfinished run and were not scored, so this remains untested.
 
 ### 6.2 Compute cost
 
@@ -294,21 +294,21 @@ Training compute of the scored checkpoints, estimated as 6 x parameters x tokens
 
 ## 7 Limitations
 
-**Seed noise at one size.** Seed noise was measured only at 100M parameters; every other size has a single run, so the 100M spread stands in for the noise at 50M, 200M and 350M (D-12). This assumption is untested.
+**Seed noise at one size.** Seed noise was measured only at 100M parameters; every other size has a single run, so the 100M spread stands in for the noise at 50M, 200M and 350M. This assumption is untested.
 
 **Learning-rate decay inside the primary comparison.** The E6 runs decay the learning rate from 2.4B to 3.0B tokens, and most of the 2.0B-to-3.0B gain arrives during that decay (seed 0 bits per byte: 1.058 at 2.0B, 1.053 at 2.4B, 0.976 at 3.0B). The primary gaps therefore measure more tokens plus annealing. A comparison inside the constant learning-rate phase would likely show smaller gaps and fewer separations.
 
-**Seed-noise models.** The playbook's dedicated three-seed 100M runs were never trained. Team 3's E6 trunks, which differ only in seed, replace them (D-02).
+**Seed-noise models.** The playbook's dedicated three-seed 100M runs were never trained. Team 3's E6 trunks, which differ only in seed, replace them.
 
-**Lettered task files.** The lettered ARC, PIQA and HellaSwag task files were written for this study rather than taken from another team member, and frozen by hash before any lettered result existed (D-22). Their layout copies lm-eval's lettered MMLU, but other lettered layouts could behave differently.
+**Lettered task files.** The lettered ARC, PIQA and HellaSwag task files were written for this study rather than taken from another team member, and frozen by hash before any lettered result existed. Their layout copies lm-eval's lettered MMLU, but other lettered layouts could behave differently.
 
-**Reproduction by the same author.** The playbook asks for a cold reproduction by someone outside the study; the reproduction here was run by the author from a fresh copy of the code (D-23). It matched every question's outcome but not the stated log-likelihood tolerance (Appendix A).
+**Reproduction by the same author.** The playbook asks for a cold reproduction by someone outside the study; the reproduction here was run by the author from a fresh copy of the code. It matched every question's outcome but not the stated log-likelihood tolerance (Appendix A).
 
-**Inputs not available.** No finished checkpoint at or above 1B parameters, no contamination flags and no GW held-out tasks reached this study by the cut-off dates (D-15, D-16, D-21). The only 1.15B checkpoints available by then came from Team 3's run `team3-e10-resv-test` (Muon), which stopped about halfway through its schedule; its last saved checkpoint is at 5.77B tokens. They were not scored, a departure from D-16, because one unfinished single-seed run cannot be compared with the ladder or tested against seed noise (D-26). The findings therefore cover the 50M, 100M, 200M and 350M models on public benchmarks only.
+**Inputs not available.** No finished checkpoint at or above 1B parameters, no contamination flags and no GW held-out tasks reached this study by the cut-off dates set in the decision log. The only 1.15B checkpoints available by then came from Team 3's run `team3-e10-resv-test` (Muon), which stopped about halfway through its schedule; its last saved checkpoint is at 5.77B tokens. They were not scored, a departure from the pre-registered plan, because one unfinished single-seed run cannot be compared with the ladder or tested against seed noise. The findings therefore cover the 50M, 100M, 200M and 350M models on public benchmarks only.
 
-**Descriptive measures.** The probability-share result is tested against zero, not against the seed spread, so it shows the direction of learning, not separation beyond noise (D-24).
+**Descriptive measures.** The probability-share result is tested against zero, not against the seed spread, so it shows the direction of learning, not separation beyond noise.
 
-**Bootstrap size.** We used 10,000 bootstrap replicates instead of the playbook's 1,000, a deviation fixed before results (D-09).
+**Bootstrap size.** We used 10,000 bootstrap replicates instead of the playbook's 1,000, a deviation fixed before results.
 
 ## 8 Conclusion
 
@@ -334,7 +334,7 @@ Every number, table and figure in this paper comes from one frozen analysis run,
 | Table 10, per job and per checkpoint (GPU-hours, training tokens, FLOPs) | `rq41/results/20261127-015308/cost/`: `jobs.csv`, `checkpoints.csv`, `summary.md` |
 | Appendix A: independent recomputation, 153 checks | `rq41/results/20261127-015308/verification.txt` |
 | Score files shared with other teams | `rq41/results/20261127-015308/handoff/` |
-| Pre-registered rules, D-01 to D-25 | `rq41/DECISION_LOG.md`; machine-readable plan `rq41/analysis_plan_v1.json` |
+| Pre-registered rules and every dated change to them | `rq41/DECISION_LOG.md`; machine-readable plan `rq41/analysis_plan_v1.json` |
 | Protocol and the commands that produce every number | `rq41/PROTOCOL.md` |
 | Table 2: frozen suite and dataset pins | `rq41/suite_v1.yaml`; `rq41/pilot_revisions.json`, `rq41/suite_v1_revisions.json`, `rq41/lettered_revisions.json` |
 | Lettered task files and the twin-document check | `rq41/lettered_tasks_hc/`; `rq41/lettered.py` |
@@ -400,32 +400,32 @@ To test the checker itself, single errors were planted one at a time: a changed 
 
 ### A.2 Reproduction from a fresh copy
 
-A reproduction from a fresh clone of the `rq41-hc` branch, following only the written protocol, matched every question's outcome but not the stated log-likelihood tolerance (D-23, D-25). It rescored HellaSwag, ARC-Easy and PIQA for E6 seed 0 at 3.0B tokens (step 11444). All 14,256 questions gave the same result under both acc and acc\_norm, and all six task scores matched to four decimals.
+A reproduction from a fresh clone of the `rq41-hc` branch, following only the written protocol, matched every question's outcome but not the stated log-likelihood tolerance. It rescored HellaSwag, ARC-Easy and PIQA for E6 seed 0 at 3.0B tokens (step 11444). All 14,256 questions gave the same result under both acc and acc\_norm, and all six task scores matched to four decimals.
 
 Answer log-likelihoods differed from the originals by up to 1.2e-4 nats, above the 1e-5 tolerance fixed in advance, so the reproduction is reported as not reproduced within tolerance; the tolerance was not changed afterwards. Only 268 of 53,345 answer log-likelihoods (0.5%) differed by more than 1e-5, and the largest relative difference was 6.6e-7, consistent with 32-bit floating-point rounding between GPU runs; that cause is likely but was not verified. The smallest gap between any question's top two raw log-likelihoods was 1.75e-3, 14 times the largest difference, so no raw-score answer could have changed. The comparison script is `rq41/ops/compare_repro.py` and the job plan `rq41/ops/plans/suite-p6-reproduce.tsv`.
 
-## Appendix B: Pre-registered decisions cited
+## Appendix B: Pre-registered decisions
 
-Table 12 lists the decision-log entries cited in this paper. The full text of each is in `rq41/DECISION_LOG.md`.
+Table 12 lists the decisions in the log by date. The full text of each is in `rq41/DECISION_LOG.md`.
 
-*Table 12. Decision-log entries. Entries from November 20 precede every full-split result; later entries precede the results they govern, except D-25.*
+*Table 12. Decisions by date. Those from November 20 precede every full-split result; later ones precede the results they govern, except the November 27 reproduction report.*
 
-| Entry | Date (2026) | What it fixes |
-| --- | --- | --- |
-| D-02 | Nov 20 | Seed-noise models: Team 3's E6 100M AdamW trunks, seeds 0 to 2 |
-| D-03, D-04 | Nov 20 | Primary H1 comparison (2.0B to 3.0B) and the seed spread as the range of the three 3.0B scores |
-| D-05 | Nov 20 | H1 rule: one-sided paired test against the spread, maximum over seeds, Holm across 8 measures |
-| D-06, D-08 | Nov 20 | Benchmarks, splits, formats and primary metrics |
-| D-07 | Nov 20 | Size ladder and the 50M Muon weight-decay mismatch |
-| D-09 | Nov 20 | Bootstrap: 10,000 percentile replicates, resampling unit per task |
-| D-10 | Nov 20 | H2 rule: Kendall tau-b, significant reversal, 0.8 floor |
-| D-11 | Nov 20 | H3 rule: TOST with a 2-point margin at every checkpoint; letter shares reported |
-| D-12 | Nov 20 | The 100M seed spread stands in for other sizes |
-| D-14 | Nov 20 | Bits per byte: first 400 windows of the validation split |
-| D-15, D-16, D-21 | Nov 20 and 25 | External inputs (contamination flags, held-out tasks, 1B checkpoints) reported as not available |
-| D-20 | Nov 25 | Secondary H1 set: the E6 2B branches |
-| D-22 | Nov 26 | Lettered ARC, PIQA and HellaSwag task files, frozen by sha256 |
-| D-23 | Nov 26 | Single-author study; reproduction from a fresh copy replaces the outside reproduction |
-| D-24 | Nov 26 | Probability share, cost and figures as descriptive measures |
-| D-25 | Nov 27 | Reproduction result reported against the unchanged tolerance |
-| D-26 | Nov 29 | Checkpoints of an unfinished 1.15B run found and not scored, a departure from D-16 |
+| Date (2026) | What was decided |
+| --- | --- |
+| Nov 20 | Seed-noise models: Team 3's E6 100M AdamW trunks, seeds 0 to 2 |
+| Nov 20 | Main H1 comparison (2.0B to 3.0B tokens), and the seed spread as the range of the three 3.0B scores |
+| Nov 20 | H1 rule: one-sided paired test against the spread, the worst seed counts, Holm across 8 measures |
+| Nov 20 | Benchmarks, splits, formats and primary metrics |
+| Nov 20 | Size ladder, and the 50M Muon weight-decay mismatch |
+| Nov 20 | Bootstrap: 10,000 percentile replicates, resampling unit per task |
+| Nov 20 | H2 rule: Kendall tau-b, a significant reversal, 0.8 floor |
+| Nov 20 | H3 rule: TOST with a 2-point margin at every checkpoint; letter shares reported |
+| Nov 20 | The 100M seed spread stands in for the other sizes |
+| Nov 20 | Bits per byte: first 400 windows of the validation split |
+| Nov 20 and 25 | External inputs (contamination flags, held-out tasks, 1B checkpoints) reported as not available |
+| Nov 25 | Second H1 seed set: the E6 2B branches |
+| Nov 26 | Lettered ARC, PIQA and HellaSwag task files, frozen by sha256 |
+| Nov 26 | Single-author study; a reproduction from a fresh copy replaces the outside reproduction |
+| Nov 26 | Probability share, cost and figures as descriptive measures |
+| Nov 27 | Reproduction result reported against the unchanged tolerance |
+| Nov 29 | Checkpoints of an unfinished 1.15B run found and not scored, a departure from the plan |
